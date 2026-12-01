@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -22,7 +21,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
@@ -56,18 +57,20 @@ public class StepSweeper implements ModInitializer {
 	public static GameManager games() { return GAMES; }
 	public static void reloadConfig() { config = StepSweeperConfig.load(); }
 
-	public static PermissionCheck levelCheck(int level) {
-		return switch (level) {
-			case 0 -> CommandPermissionLevels.LEVEL_ALL;
-			case 1 -> CommandPermissionLevels.LEVEL_MODERATORS;
-			case 2 -> CommandPermissionLevels.LEVEL_GAMEMASTERS;
-			case 3 -> CommandPermissionLevels.LEVEL_ADMINS;
-			default -> CommandPermissionLevels.LEVEL_OWNERS;
+	/** True if the permission set reaches the given vanilla op level (0 = everyone ... 4 = owner). */
+	public static boolean hasLevel(PermissionSet permissions, int level) {
+		Permission needed = switch (level) {
+			case 0 -> null;
+			case 1 -> Permissions.COMMANDS_MODERATOR;
+			case 2 -> Permissions.COMMANDS_GAMEMASTER;
+			case 3 -> Permissions.COMMANDS_ADMIN;
+			default -> Permissions.COMMANDS_OWNER;
 		};
+		return needed == null || permissions.hasPermission(needed);
 	}
 
 	public static boolean canStart(CommandSourceStack source) {
-		return levelCheck(config.startPermissionLevel).check(source.permissions());
+		return hasLevel(source.permissions(), config.startPermissionLevel);
 	}
 
 	public static boolean canStart(ServerPlayer player) {
@@ -75,7 +78,7 @@ public class StepSweeper implements ModInitializer {
 	}
 
 	public static boolean isOp(CommandSourceStack source) {
-		return CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions());
+		return hasLevel(source.permissions(), 2);
 	}
 
 	@Override
