@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "tile=0": {
+      "model": "stepsweeper:block/tile_covered"
+    },
+    "tile=1": {
+      "model": "stepsweeper:block/tile_flagged"
+    },
+    "tile=2": {
+      "model": "stepsweeper:block/tile_open_0"
+    },
+    "tile=3": {
+      "model": "stepsweeper:block/tile_open_1"
+    },
+    "tile=4": {
+      "model": "stepsweeper:block/tile_open_2"
+    },
+    "tile=5": {
+      "model": "stepsweeper:block/tile_open_3"
+    },
+    "tile=6": {
+      "model": "stepsweeper:block/tile_open_4"
+    },
+    "tile=7": {
+      "model": "stepsweeper:block/tile_open_5"
+    },
+    "tile=8": {
+      "model": "stepsweeper:block/tile_open_6"
+    },
+    "tile=9": {
+      "model": "stepsweeper:block/tile_open_7"
+    },
+    "tile=10": {
+      "model": "stepsweeper:block/tile_open_8"
+    },
+    "tile=11": {
+      "model": "stepsweeper:block/tile_mine"
+    },
+    "tile=12": {
+      "model": "stepsweeper:block/tile_exploded"
+    },
+    "tile=13": {
+      "model": "stepsweeper:block/tile_wrong_flag"
+    }
+  }
+}
