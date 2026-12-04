@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:tnt",
+    "minecraft:map"
+  ],
+  "result": {
+    "id": "minefield:kit"
+  }
+}

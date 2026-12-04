@@ -1,4 +1,4 @@
-"""Generates Step Sweeper's textures, models, blockstates, lang and recipe files."""
+"""Generates MineField's textures, models, blockstates, lang and recipe files."""
 import json
 import os
 import random
@@ -7,8 +7,8 @@ import sys
 from PIL import Image
 
 ROOT = sys.argv[1]
-A = os.path.join(ROOT, "src/main/resources/assets/stepsweeper")
-D = os.path.join(ROOT, "src/main/resources/data/stepsweeper")
+A = os.path.join(ROOT, "src/main/resources/assets/minefield")
+D = os.path.join(ROOT, "src/main/resources/data/minefield")
 TB = os.path.join(A, "textures/block")
 TI = os.path.join(A, "textures/item")
 for p in [TB, TI, os.path.join(A, "models/block"), os.path.join(A, "models/item"),
@@ -258,8 +258,8 @@ def write(path, obj):
 
 def cube(top, side):
     return {"parent": "minecraft:block/cube_bottom_top",
-            "textures": {"top": f"stepsweeper:block/{top}", "side": f"stepsweeper:block/{side}",
-                         "bottom": "stepsweeper:block/bottom"}}
+            "textures": {"top": f"minefield:block/{top}", "side": f"minefield:block/{side}",
+                         "bottom": "minefield:block/bottom"}}
 
 
 MB = os.path.join(A, "models/block")
@@ -281,10 +281,10 @@ def face(tex, uv, cull=None):
 
 flagged = {
     "textures": {
-        "particle": "stepsweeper:block/covered_side",
-        "top": "stepsweeper:block/covered", "side": "stepsweeper:block/covered_side",
-        "bottom": "stepsweeper:block/bottom", "pole": "stepsweeper:block/flag_pole",
-        "cloth": "stepsweeper:block/flag_cloth",
+        "particle": "minefield:block/covered_side",
+        "top": "minefield:block/covered", "side": "minefield:block/covered_side",
+        "bottom": "minefield:block/bottom", "pole": "minefield:block/flag_pole",
+        "cloth": "minefield:block/flag_cloth",
     },
     "elements": [
         {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
@@ -320,22 +320,22 @@ flagged = {
 write(os.path.join(MB, "tile_flagged.json"), flagged)
 
 write(os.path.join(A, "blockstates/tile.json"),
-      {"variants": {f"tile={v}": {"model": f"stepsweeper:block/{m}"} for v, m in sorted(TILE_MODELS.items())}})
+      {"variants": {f"tile={v}": {"model": f"minefield:block/{m}"} for v, m in sorted(TILE_MODELS.items())}})
 
 write(os.path.join(A, "models/item/kit.json"),
-      {"parent": "minecraft:item/generated", "textures": {"layer0": "stepsweeper:item/kit"}})
+      {"parent": "minecraft:item/generated", "textures": {"layer0": "minefield:item/kit"}})
 write(os.path.join(A, "items/kit.json"),
-      {"model": {"type": "minecraft:model", "model": "stepsweeper:item/kit"}})
+      {"model": {"type": "minecraft:model", "model": "minefield:item/kit"}})
 
 write(os.path.join(A, "lang/en_us.json"), {
-    "block.stepsweeper.tile": "Minesweeper Tile",
-    "item.stepsweeper.kit": "Minesweeper Kit",
+    "block.minefield.tile": "MineField Tile",
+    "item.minefield.kit": "MineField Kit",
 })
 
 write(os.path.join(D, "recipe/kit.json"), {
     "type": "minecraft:crafting_shapeless",
     "category": "misc",
     "ingredients": ["minecraft:tnt", "minecraft:map"],
-    "result": {"id": "stepsweeper:kit"},
+    "result": {"id": "minefield:kit"},
 })
 print("assets written")

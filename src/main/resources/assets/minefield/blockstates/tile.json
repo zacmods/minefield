@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "tile=0": {
+      "model": "minefield:block/tile_covered"
+    },
+    "tile=1": {
+      "model": "minefield:block/tile_flagged"
+    },
+    "tile=2": {
+      "model": "minefield:block/tile_open_0"
+    },
+    "tile=3": {
+      "model": "minefield:block/tile_open_1"
+    },
+    "tile=4": {
+      "model": "minefield:block/tile_open_2"
+    },
+    "tile=5": {
+      "model": "minefield:block/tile_open_3"
+    },
+    "tile=6": {
+      "model": "minefield:block/tile_open_4"
+    },
+    "tile=7": {
+      "model": "minefield:block/tile_open_5"
+    },
+    "tile=8": {
+      "model": "minefield:block/tile_open_6"
+    },
+    "tile=9": {
+      "model": "minefield:block/tile_open_7"
+    },
+    "tile=10": {
+      "model": "minefield:block/tile_open_8"
+    },
+    "tile=11": {
+      "model": "minefield:block/tile_mine"
+    },
+    "tile=12": {
+      "model": "minefield:block/tile_exploded"
+    },
+    "tile=13": {
+      "model": "minefield:block/tile_wrong_flag"
+    }
+  }
+}

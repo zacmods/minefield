@@ -1,18 +1,18 @@
 {
 	"schemaVersion": 1,
-	"id": "stepsweeper",
+	"id": "minefield",
 	"version": "${version}",
-	"name": "Step Sweeper",
+	"name": "MineField",
 	"description": "Minesweeper you play on foot. Lay a board on the ground, walk onto tiles to reveal them, and plant flags on the mines. Works in multiplayer.",
 	"authors": [
-		"Step Sweeper authors"
+		"MineField authors"
 	],
 	"license": "MIT",
-	"icon": "assets/stepsweeper/icon.png",
+	"icon": "assets/minefield/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.stepsweeper.StepSweeper"
+			"com.minefield.MineField"
 		]
 	},
 	"depends": {

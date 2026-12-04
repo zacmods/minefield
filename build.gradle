@@ -3,7 +3,7 @@ plugins {
 }
 
 base {
-	archivesName = "stepsweeper"
+	archivesName = "minefield"
 }
 
 dependencies {
