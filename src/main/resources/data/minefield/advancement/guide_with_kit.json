@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "has_kit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minefield:kit"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_kit"
+    ]
+  ],
+  "rewards": {
+    "function": "minefield:give_guide"
+  }
+}

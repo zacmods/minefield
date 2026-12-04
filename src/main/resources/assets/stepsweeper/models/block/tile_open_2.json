@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "stepsweeper:block/open_2",
-    "side": "stepsweeper:block/open_side",
-    "bottom": "stepsweeper:block/bottom"
-  }
-}
