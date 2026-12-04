@@ -20,6 +20,11 @@ import java.util.Map;
 public final class MineFieldConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
+	private static final int CURRENT_VERSION = 2;
+
+	/** Used to update old config files. Don't change this by hand. */
+	public int configVersion;
+
 	public static final class Reward {
 		public String item;
 		public int count;
@@ -36,8 +41,8 @@ public final class MineFieldConfig {
 	public String mineMode = "explosion";
 	/** Strength of the blast in "explosion" mode. TNT is 4.0. Around 1.0 hurts but rarely kills a healthy player. */
 	public float explosionPower = 1.0F;
-	/** How many tiles away you can plant a flag from (1 = only the tiles touching the one you stand on). */
-	public int flagReach = 1;
+	/** How many tiles away you can plant a flag from. 0 = any tile you can reach (normal Minecraft reach, about 4 blocks). */
+	public int flagReach = 0;
 	/** Seconds after a game ends before the board disappears and the ground is put back. 0 = only on /minefield clear. */
 	public int cleanupDelaySeconds = 60;
 	/** Minutes before a board nobody has stepped on is cleared away. 0 = never. Games already started never time out. */
@@ -82,7 +87,10 @@ public final class MineFieldConfig {
 		}
 		if (cfg == null) cfg = new MineFieldConfig();
 		if (cfg.rewards == null) cfg.rewards = defaultRewards();
-		cfg.flagReach = Math.max(1, cfg.flagReach);
+		// Version 1 files saved flagReach = 1 (adjacent only) as the default; move them to the new default.
+		if (cfg.configVersion < 2 && cfg.flagReach == 1) cfg.flagReach = 0;
+		cfg.configVersion = CURRENT_VERSION;
+		cfg.flagReach = Math.max(0, cfg.flagReach);
 		cfg.untouchedBoardMinutes = Math.max(0, cfg.untouchedBoardMinutes);
 		cfg.maxCustomSize = Math.max(4, Math.min(100, cfg.maxCustomSize));
 		cfg.startPermissionLevel = Math.max(0, Math.min(4, cfg.startPermissionLevel));
