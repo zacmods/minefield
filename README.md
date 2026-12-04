@@ -10,7 +10,7 @@ Lay a board on the ground, then walk across it. Every tile you step on is reveal
 
 - **Command:** `/stepsweeper start beginner` (also `intermediate` or `expert`). The board appears two blocks in front of you.
 - **Custom size:** `/stepsweeper start custom <width> <depth> <mines>`
-- **Minesweeper Kit:** craft it from **TNT + Map** (shapeless), or find it in the Tools & Utilities creative tab.
+- **Minesweeper Kit:** craft it from **TNT + Empty Map** (shapeless). The recipe appears in your recipe book as soon as you pick up TNT or a map. It is also in the Tools & Utilities creative tab.
   - Right-click the ground to lay a board in front of you.
   - Sneak + right-click to switch between Beginner, Intermediate and Expert.
 
