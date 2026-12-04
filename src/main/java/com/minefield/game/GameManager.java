@@ -230,12 +230,14 @@ public final class GameManager {
 
 		int reach = MineField.config().flagReach;
 		int px = (int) Math.floor(player.getX()), pz = (int) Math.floor(player.getZ());
-		boolean closeEnough = Math.max(Math.abs(px - pos.getX()), Math.abs(pz - pos.getZ())) <= reach
+		// reach 0: anything the player can click (Minecraft's own reach limit applies).
+		boolean closeEnough = (reach <= 0 || Math.max(Math.abs(px - pos.getX()), Math.abs(pz - pos.getZ())) <= reach)
 				&& player.getY() >= game.y && player.getY() <= game.y + 3;
 		if (!closeEnough) {
-			player.sendOverlayMessage(Component.literal(reach == 1
-					? "Walk next to that tile first."
-					: "Walk within " + reach + " tiles of that one first.").withStyle(ChatFormatting.YELLOW));
+			String hint = reach <= 0 ? "Stand on or beside the board to flag tiles."
+					: reach == 1 ? "Walk next to that tile first."
+					: "Walk within " + reach + " tiles of that one first.";
+			player.sendOverlayMessage(Component.literal(hint).withStyle(ChatFormatting.YELLOW));
 			return true;
 		}
 

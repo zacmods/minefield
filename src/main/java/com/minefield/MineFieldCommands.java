@@ -147,7 +147,7 @@ public final class MineFieldCommands {
 				"/minefield clear: remove the nearest board and restore the ground",
 				"/minefield scores [difficulty]: best times",
 				"/minefield guide: get the MineField Guide book",
-				"Walk onto a tile to reveal it. Right-click a tile next to you to flag it.",
+				"Walk onto a tile to reveal it. Right-click a tile you can reach to flag it.",
 				"Right-click a number whose flags are all placed to open its other neighbours."
 		};
 		for (int i = 0; i < lines.length; i++) {

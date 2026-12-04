@@ -62,7 +62,7 @@ public final class GuideBook {
 						+ "Your first step is always safe. Empty areas open up by themselves.")));
 
 		pages.add(page("Flags",
-				text("Right-click a tile next to you to plant or remove a flag. Nobody can walk onto a flag.\n\n"
+				text("Right-click any tile you can reach to plant or remove a flag. Nobody can walk onto a flag.\n\n"
 						+ "Right-click a number when all its mines are flagged to open the rest around it.")));
 
 		pages.add(page("Difficulties",

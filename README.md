@@ -29,7 +29,7 @@ Lay a board on the ground, then walk across it. Every tile you step on is reveal
   - Your first step is always safe.
   - Empty areas open up automatically.
   - Jumping over tiles is fine, but you reveal wherever you land.
-- **Right-click a covered tile next to you** to plant or remove a flag.
+- **Right-click any covered tile you can reach** (about 4 blocks, like placing a block) to plant or remove a flag.
   - Flags are solid posts, so nobody can wander onto one.
 - **Right-click a revealed number** whose mines are all flagged to open its remaining neighbours ("chording"). A wrong flag will set off a mine.
 - **During a game,** the bar above your hotbar shows the difficulty, flags placed and the timer.
@@ -79,7 +79,7 @@ The file is created the first time the game starts. Edit it, then run `/minefiel
 |---|---|---|
 | `mineMode` | `"explosion"` | `"explosion"` = a real blast that hurts and knocks back nearby players (it never breaks blocks). `"harmless"` = boom effects only. |
 | `explosionPower` | `1.0` | Blast strength in explosion mode. TNT is 4.0. |
-| `flagReach` | `1` | How many tiles away you can flag from. 1 = only the tiles touching yours. |
+| `flagReach` | `0` | How many tiles away you can flag from. 0 = any tile you can reach (about 4 blocks). 1 = only the tiles touching yours. |
 | `cleanupDelaySeconds` | `60` | Seconds after a game ends before the board clears. 0 = wait for `/minefield clear`. |
 | `untouchedBoardMinutes` | `10` | Minutes before a board nobody has stepped on clears itself. 0 = never. |
 | `startPermissionLevel` | `0` | Who may start games. 0 = everyone, 2 = operators only. |
