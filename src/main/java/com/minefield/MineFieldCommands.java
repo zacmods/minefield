@@ -48,6 +48,10 @@ public final class MineFieldCommands {
 				.then(start)
 				.then(Commands.literal("clear").executes(MineFieldCommands::clear))
 				.then(Commands.literal("guide").executes(MineFieldCommands::guide))
+				.then(Commands.literal("explosions")
+						.executes(ctx -> explosions(ctx, null))
+						.then(Commands.literal("on").executes(ctx -> explosions(ctx, true)))
+						.then(Commands.literal("off").executes(ctx -> explosions(ctx, false))))
 				.then(scores)
 				.then(Commands.literal("reload")
 						.requires(MineField::isOp)
@@ -133,9 +137,30 @@ public final class MineFieldCommands {
 
 	private static int guide(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		ServerPlayer player = ctx.getSource().getPlayerOrException();
-		player.getInventory().placeItemBackInInventory(GuideBook.create(), Prediction.SERVER_ONLY);
+		player.getInventory().placeItemBackInInventory(GuideBook.create(player), Prediction.SERVER_ONLY);
 		player.sendSystemMessage(Component.literal("You got the MineField Guide. Open it any time for the rules and the latest best times.")
 				.withStyle(ChatFormatting.GREEN));
+		return 1;
+	}
+
+	/** Shows or changes whether stepping on a mine hurts players. */
+	private static int explosions(CommandContext<CommandSourceStack> ctx, Boolean turnOn) {
+		CommandSourceStack src = ctx.getSource();
+		MineFieldConfig cfg = MineField.config();
+		if (turnOn == null) {
+			boolean on = !cfg.harmless();
+			src.sendSuccess(() -> Component.literal("Mine blasts " + (on ? "hurt players (ON)." : "are harmless (OFF).")), false);
+			return on ? 1 : 0;
+		}
+		if (!MineField.canChangeSettings(src)) {
+			src.sendFailure(Component.literal("Only the world's owner or a server operator can change this."));
+			return 0;
+		}
+		cfg.mineMode = turnOn ? "explosion" : "harmless";
+		cfg.save();
+		src.sendSuccess(() -> Component.literal(turnOn
+				? "Mine blasts will now hurt players."
+				: "Mine blasts are now harmless: same boom, no damage.").withStyle(ChatFormatting.GREEN), true);
 		return 1;
 	}
 
@@ -147,6 +172,7 @@ public final class MineFieldCommands {
 				"/minefield clear: remove the nearest board and restore the ground",
 				"/minefield scores [difficulty]: best times",
 				"/minefield guide: get the MineField Guide book",
+				"/minefield explosions [on|off]: whether mine blasts hurt players",
 				"Walk onto a tile to reveal it. Right-click a tile you can reach to flag it.",
 				"Right-click a number whose flags are all placed to open its other neighbours."
 		};

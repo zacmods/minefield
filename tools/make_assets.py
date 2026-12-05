@@ -339,3 +339,67 @@ write(os.path.join(D, "recipe/kit.json"), {
     "result": {"id": "minefield:kit"},
 })
 print("assets written")
+
+
+# ---------------------------------------------------------------- guide (instruction manual) item
+def guide():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    outline = hexc("#2b2b2b")
+    cover = hexc("#f1e9d2")
+    shade = hexc("#cdbf9c")
+    band = hexc("#c0392b")
+    band_hi = hexc("#e05a48")
+    # page edges peeking out on the right and bottom (a thick booklet)
+    for y in range(2, 16):
+        img.putpixel((14, y), hexc("#e8e2d0"))
+    for x in range(3, 15):
+        img.putpixel((x, 15), hexc("#d9d2bf"))
+    # cover
+    for y in range(1, 15):
+        for x in range(1, 14):
+            img.putpixel((x, y), cover)
+    for x in range(1, 14):
+        img.putpixel((x, 1), outline)
+        img.putpixel((x, 14), outline)
+    for y in range(1, 15):
+        img.putpixel((1, y), outline)
+        img.putpixel((13, y), outline)
+    for y in range(2, 14):
+        img.putpixel((12, y), shade)
+    # red title band with "text"
+    for y in range(2, 5):
+        for x in range(2, 13):
+            img.putpixel((x, y), band)
+    for x in range(2, 13):
+        img.putpixel((x, 2), band_hi)
+    for x in (3, 4, 5, 7, 8, 9, 10):
+        img.putpixel((x, 3), cover)
+    # mini minefield: 3x3 tiles of 2x2 px with 1 px gaps
+    cells = [["g", "o", "g"], ["o", "1", "f"], ["g", "o", "g"]]
+    for r in range(3):
+        for c in range(3):
+            x0, y0 = 4 + c * 3, 6 + r * 3
+            kind = cells[r][c]
+            col = {"g": GRASS, "o": OPEN, "1": OPEN, "f": GRASS}[kind]
+            for dy in range(2):
+                for dx in range(2):
+                    img.putpixel((x0 + dx, y0 + dy), col)
+            if kind == "1":
+                img.putpixel((x0 + 1, y0), hexc("#1d4ed8"))
+                img.putpixel((x0 + 1, y0 + 1), hexc("#1d4ed8"))
+            if kind == "f":
+                img.putpixel((x0, y0), hexc("#d92525"))
+                img.putpixel((x0 + 1, y0), hexc("#d92525"))
+                img.putpixel((x0, y0 + 1), hexc("#3a3a3a"))
+    # staples on the spine
+    for y in (4, 11):
+        img.putpixel((2, y), hexc("#9aa0a6"))
+    return img
+
+
+guide().save(os.path.join(TI, "guide.png"))
+write(os.path.join(A, "models/item/guide.json"),
+      {"parent": "minecraft:item/generated", "textures": {"layer0": "minefield:item/guide"}})
+write(os.path.join(A, "items/guide.json"),
+      {"model": {"type": "minecraft:model", "model": "minefield:item/guide"}})
+print("guide written")

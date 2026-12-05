@@ -7,6 +7,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,9 +26,9 @@ public final class GuideBook {
 
 	private GuideBook() {}
 
-	public static ItemStack create() {
+	public static ItemStack create(ServerPlayer reader) {
 		ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
-		stack.set(DataComponents.WRITTEN_BOOK_CONTENT, content());
+		refresh(stack, reader);
 		return stack;
 	}
 
@@ -36,19 +37,22 @@ public final class GuideBook {
 		return c != null && TITLE.equals(c.title().raw()) && AUTHOR.equals(c.author());
 	}
 
-	/** Rewrites the pages with the latest best times. */
-	public static void refresh(ItemStack stack) {
-		stack.set(DataComponents.WRITTEN_BOOK_CONTENT, content());
+	/** Rewrites the pages with the latest best times and settings, and gives the book its manual look. */
+	public static void refresh(ItemStack stack, ServerPlayer reader) {
+		stack.set(DataComponents.WRITTEN_BOOK_CONTENT, content(reader));
+		// Our own manual texture instead of the vanilla book, and no enchanted shimmer.
+		stack.set(DataComponents.ITEM_MODEL, MineField.id("guide"));
+		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
 	}
 
-	private static WrittenBookContent content() {
+	private static WrittenBookContent content(ServerPlayer reader) {
 		List<Filterable<Component>> pages = new ArrayList<>();
-		for (Component page : pages()) pages.add(Filterable.passThrough(page));
+		for (Component page : pages(reader)) pages.add(Filterable.passThrough(page));
 		// resolved = true: the text is final, the game doesn't need to fill anything in.
 		return new WrittenBookContent(Filterable.passThrough(TITLE), AUTHOR, 0, pages, true);
 	}
 
-	private static List<Component> pages() {
+	private static List<Component> pages(ServerPlayer reader) {
 		List<Component> pages = new ArrayList<>();
 
 		pages.add(page("MineField",
@@ -84,6 +88,8 @@ public final class GuideBook {
 			pages.add(timesPage(d));
 		}
 
+		pages.add(settingsPage(reader));
+
 		pages.add(page("Shortcuts",
 				link("Best times in chat", "/minefield scores"), text("\n\n"),
 				link("Start Beginner", "/minefield start beginner"), text("\n"),
@@ -91,6 +97,21 @@ public final class GuideBook {
 				link("Start Expert", "/minefield start expert"), text("\n\n"),
 				link("Clear nearest board", "/minefield clear")));
 		return pages;
+	}
+
+	private static Component settingsPage(ServerPlayer reader) {
+		boolean on = MineField.config() == null || !MineField.config().harmless();
+		List<Component> parts = new ArrayList<>();
+		parts.add(text("Mine blasts hurt players:\n"));
+		parts.add(text(on ? "ON\n\n" : "OFF\n\n").withStyle(on ? ChatFormatting.DARK_RED : ChatFormatting.DARK_GREEN, ChatFormatting.BOLD));
+		if (MineField.canChangeSettings(reader)) {
+			parts.add(on ? link("Turn blasts OFF", "/minefield explosions off") : link("Turn blasts ON", "/minefield explosions on"));
+			parts.add(text("\n\nWith blasts off, a mine still goes boom and ends the game, but nobody gets hurt.\n\nReopen the book to see the change.")
+					.withStyle(ChatFormatting.DARK_GRAY));
+		} else {
+			parts.add(text("Only the world's owner or a server operator can change this.").withStyle(ChatFormatting.DARK_GRAY));
+		}
+		return page("Settings", parts.toArray(new Component[0]));
 	}
 
 	private static Component timesPage(Difficulty d) {
