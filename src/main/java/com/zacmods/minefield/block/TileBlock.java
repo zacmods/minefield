@@ -1,6 +1,6 @@
-package com.minefield.block;
+package com.zacmods.minefield.block;
 
-import com.minefield.game.Board;
+import com.zacmods.minefield.game.Board;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;

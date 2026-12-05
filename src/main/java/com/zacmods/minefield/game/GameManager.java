@@ -1,9 +1,9 @@
-package com.minefield.game;
+package com.zacmods.minefield.game;
 
-import com.minefield.Scores;
-import com.minefield.MineField;
-import com.minefield.MineFieldConfig;
-import com.minefield.block.TileBlock;
+import com.zacmods.minefield.Scores;
+import com.zacmods.minefield.MineField;
+import com.zacmods.minefield.MineFieldConfig;
+import com.zacmods.minefield.block.TileBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -453,6 +453,18 @@ public final class GameManager {
 	/** Puts the original ground back and lifts anyone who would end up inside it. */
 	private void restore(ActiveGame game) {
 		List<BlockPos> positions = game.volumeOrder();
+		// Anything that got onto the board some other way (pistons, falling sand, dispensers...)
+		// drops as items first, instead of being deleted when the ground is put back. Top down,
+		// so nothing falls into a space that has already been emptied. A block that is already the
+		// same kind of block being put back (possible after a crash) is left alone, so nothing is duplicated.
+		for (int i = Math.min(positions.size(), game.savedStates.size()) - 1; i >= 0; i--) {
+			BlockPos p = positions.get(i);
+			BlockState now = game.level.getBlockState(p);
+			if (!now.isAir() && !(now.getBlock() instanceof TileBlock) && now.getBlock() != game.savedStates.get(i).getBlock()
+					&& now.getDestroySpeed(game.level, p) >= 0) {
+				game.level.destroyBlock(p, true);
+			}
+		}
 		for (int i = 0; i < positions.size() && i < game.savedStates.size(); i++) {
 			game.level.setBlock(positions.get(i), game.savedStates.get(i), SET_FLAGS);
 		}

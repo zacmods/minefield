@@ -1,6 +1,6 @@
-package com.minefield;
+package com.zacmods.minefield;
 
-import com.minefield.game.Difficulty;
+import com.zacmods.minefield.game.Difficulty;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;

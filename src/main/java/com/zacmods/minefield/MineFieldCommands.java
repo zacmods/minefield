@@ -1,11 +1,11 @@
-package com.minefield;
+package com.zacmods.minefield;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.minefield.game.ActiveGame;
-import com.minefield.game.Difficulty;
+import com.zacmods.minefield.game.ActiveGame;
+import com.zacmods.minefield.game.Difficulty;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -46,7 +46,8 @@ public final class MineFieldCommands {
 				.executes(MineFieldCommands::help)
 				.then(Commands.literal("help").executes(MineFieldCommands::help))
 				.then(start)
-				.then(Commands.literal("clear").executes(MineFieldCommands::clear))
+				.then(Commands.literal("clear").executes(MineFieldCommands::clear)
+						.then(Commands.literal("all").requires(MineField::isOp).executes(MineFieldCommands::clearAll)))
 				.then(Commands.literal("guide").executes(MineFieldCommands::guide))
 				.then(Commands.literal("explosions")
 						.executes(ctx -> explosions(ctx, null))
@@ -114,6 +115,18 @@ public final class MineFieldCommands {
 		return 1;
 	}
 
+	/** Operators: remove every board in the world and put all the ground back (do this before removing the mod). */
+	private static int clearAll(CommandContext<CommandSourceStack> ctx) {
+		List<ActiveGame> all = new java.util.ArrayList<>(MineField.games().games());
+		for (ActiveGame game : all) {
+			MineField.games().clear(game);
+		}
+		int n = all.size();
+		ctx.getSource().sendSuccess(() -> Component.literal(n == 0 ? "There are no MineField boards to clear."
+				: "Cleared " + n + " MineField board" + (n == 1 ? "" : "s") + " and put the ground back."), true);
+		return n;
+	}
+
 	private static int scores(CommandContext<CommandSourceStack> ctx, Difficulty only) {
 		CommandSourceStack src = ctx.getSource();
 		if (MineField.scores() == null) return 0;
@@ -170,6 +183,7 @@ public final class MineFieldCommands {
 				"/minefield start [beginner|intermediate|expert]: lay a board in front of you",
 				"/minefield start custom <width> <depth> <mines>",
 				"/minefield clear: remove the nearest board and restore the ground",
+				"/minefield clear all: (operators) remove every board",
 				"/minefield scores [difficulty]: best times",
 				"/minefield guide: get the MineField Guide book",
 				"/minefield explosions [on|off]: whether mine blasts hurt players",

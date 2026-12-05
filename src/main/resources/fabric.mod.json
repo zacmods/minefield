@@ -5,14 +5,14 @@
 	"name": "MineField",
 	"description": "Minesweeper you play on foot. Lay a board on the ground, walk onto tiles to reveal them, and plant flags on the mines. Works in multiplayer.",
 	"authors": [
-		"MineField authors"
+		"ZacMods"
 	],
 	"license": "MIT",
 	"icon": "assets/minefield/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.minefield.MineField"
+			"com.zacmods.minefield.MineField"
 		]
 	},
 	"depends": {

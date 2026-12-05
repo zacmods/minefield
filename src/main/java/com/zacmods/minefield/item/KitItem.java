@@ -1,7 +1,7 @@
-package com.minefield.item;
+package com.zacmods.minefield.item;
 
-import com.minefield.MineField;
-import com.minefield.game.Difficulty;
+import com.zacmods.minefield.MineField;
+import com.zacmods.minefield.game.Difficulty;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;

@@ -1,10 +1,10 @@
-package com.minefield.game;
+package com.zacmods.minefield.game;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.reflect.TypeToken;
-import com.minefield.MineField;
+import com.zacmods.minefield.MineField;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;

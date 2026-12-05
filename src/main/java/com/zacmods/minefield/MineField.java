@@ -1,8 +1,8 @@
-package com.minefield;
+package com.zacmods.minefield;
 
-import com.minefield.block.TileBlock;
-import com.minefield.game.GameManager;
-import com.minefield.item.KitItem;
+import com.zacmods.minefield.block.TileBlock;
+import com.zacmods.minefield.game.GameManager;
+import com.zacmods.minefield.item.KitItem;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
