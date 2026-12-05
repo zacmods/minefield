@@ -3,7 +3,7 @@
 	"id": "minefield",
 	"version": "${version}",
 	"name": "MineField",
-	"description": "Minesweeper you play on foot. Lay a board on the ground, walk onto tiles to reveal them, and plant flags on the mines. Works in multiplayer.",
+	"description": "A mine-sweeping puzzle you play on foot. Lay a board on the ground, walk onto tiles to reveal them, and plant flags on the mines. Works in multiplayer.",
 	"authors": [
 		"ZacMods"
 	],

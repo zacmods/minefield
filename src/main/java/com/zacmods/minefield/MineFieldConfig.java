@@ -45,8 +45,10 @@ public final class MineFieldConfig {
 	public int flagReach = 0;
 	/** Seconds after a game ends before the board disappears and the ground is put back. 0 = only on /minefield clear. */
 	public int cleanupDelaySeconds = 60;
-	/** Minutes before a board nobody has stepped on is cleared away. 0 = never. Games already started never time out. */
+	/** Minutes before a board nobody has stepped on is cleared away. 0 = never. */
 	public int untouchedBoardMinutes = 10;
+	/** Minutes a game in progress can be left with nobody near it before it is cleared away. 0 = never. */
+	public int abandonedGameMinutes = 30;
 	/** Permission level needed to start a game: 0 = everyone, 2 = operators. */
 	public int startPermissionLevel = 0;
 	/** Largest side length allowed for /minefield start custom. */
@@ -92,6 +94,7 @@ public final class MineFieldConfig {
 		cfg.configVersion = CURRENT_VERSION;
 		cfg.flagReach = Math.max(0, cfg.flagReach);
 		cfg.untouchedBoardMinutes = Math.max(0, cfg.untouchedBoardMinutes);
+		cfg.abandonedGameMinutes = Math.max(0, cfg.abandonedGameMinutes);
 		cfg.maxCustomSize = Math.max(4, Math.min(100, cfg.maxCustomSize));
 		cfg.startPermissionLevel = Math.max(0, Math.min(4, cfg.startPermissionLevel));
 		cfg.save();

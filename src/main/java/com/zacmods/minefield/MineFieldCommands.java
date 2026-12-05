@@ -17,7 +17,7 @@ import net.minecraft.util.Prediction;
 
 import java.util.List;
 
-/** /minefield (also /minesweeper) start | clear | scores | reload | help */
+/** /minefield start | clear | scores | reload | help */
 public final class MineFieldCommands {
 	private MineFieldCommands() {}
 
@@ -179,7 +179,7 @@ public final class MineFieldCommands {
 
 	private static int help(CommandContext<CommandSourceStack> ctx) {
 		String[] lines = {
-				"MineField: Minesweeper you walk on",
+				"MineField: a mine-sweeping puzzle you walk on",
 				"/minefield start [beginner|intermediate|expert]: lay a board in front of you",
 				"/minefield start custom <width> <depth> <mines>",
 				"/minefield clear: remove the nearest board and restore the ground",

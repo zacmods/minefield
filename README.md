@@ -1,6 +1,6 @@
 # MineField
 
-Minesweeper you play on foot. A Fabric mod for **Minecraft Java 26.3**.
+A mine-sweeping puzzle you play on foot. A Fabric mod for **Minecraft Java 26.3**.
 
 Lay a board on the ground, then walk across it. Every tile you step on is revealed. Numbers tell you how many mines touch that tile. Plant flags on the tiles you think are mines. Clear every safe tile to win.
 
@@ -46,7 +46,7 @@ Lay a board on the ground, then walk across it. Every tile you step on is reveal
 
 - **Boards are saved with the world.** Close the world or restart the server, and every board is still there, in the same state, when you return.
 - **Untouched boards:** a board nobody has stepped on clears itself after 10 minutes.
-- **Games in progress:** these never time out. Finish them, or remove them with `/minefield clear`.
+- **Games in progress:** if nobody comes within 16 blocks of the board for 30 minutes, it clears itself. Or remove it with `/minefield clear`.
 
 **Best times**
 
@@ -59,8 +59,6 @@ Lay a board on the ground, then walk across it. Every tile you step on is reveal
 > The mod has to be installed on **both the server and every player's game**, because it adds new blocks. Fabric API is required.
 
 ## Commands
-
-`/minesweeper` works as another name for `/minefield`.
 
 | Command | What it does |
 |---|---|
@@ -85,6 +83,7 @@ The file is created the first time the game starts. Edit it, then run `/minefiel
 | `flagReach` | `0` | How many tiles away you can flag from. 0 = any tile you can reach (about 4 blocks). 1 = only the tiles touching yours. |
 | `cleanupDelaySeconds` | `60` | Seconds after a game ends before the board clears. 0 = wait for `/minefield clear`. |
 | `untouchedBoardMinutes` | `10` | Minutes before a board nobody has stepped on clears itself. 0 = never. |
+| `abandonedGameMinutes` | `30` | Minutes a game in progress can be left with nobody near it before it clears itself. 0 = never. |
 | `startPermissionLevel` | `0` | Who may start games. 0 = everyone, 2 = operators only. |
 | `maxCustomSize` | `40` | Largest side length for custom boards. |
 | `showWrongFlags` | `true` | Mark wrong flags with a red X after a loss. |
@@ -96,6 +95,7 @@ The file is created the first time the game starts. Edit it, then run `/minefiel
 - The board is always flat.
 - The top layer of ground is swapped for tiles, and 3 blocks of air are cleared above it.
 - Everything that was there is remembered and put back when the board is removed. Players standing there are lifted out of the ground.
+- Above the ground a board needs open space: grass, flowers and snow are fine, but not walls, trees or anything built. So a board can't be laid through a building.
 - Boards won't be placed over chests or other containers, unbreakable blocks, or too close to another board.
 - Board data is saved in the world folder as `minefield_boards.json`, and best times as `minefield_scores.json`.
 - Anything that ends up on a board some other way while it's in play (pistons, falling sand, dispensers) drops as items when the board clears, instead of being lost.

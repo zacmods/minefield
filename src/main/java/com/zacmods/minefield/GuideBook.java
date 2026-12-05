@@ -56,7 +56,7 @@ public final class GuideBook {
 		List<Component> pages = new ArrayList<>();
 
 		pages.add(page("MineField",
-				text("Minesweeper you play on foot.\n\n"
+				text("A mine-sweeping puzzle you play on foot.\n\n"
 						+ "Right-click the ground with a MineField Kit to lay a board in front of you.\n\n"
 						+ "Sneak + right-click with the kit to change difficulty.")));
 
