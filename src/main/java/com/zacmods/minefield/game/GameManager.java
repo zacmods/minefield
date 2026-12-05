@@ -92,6 +92,12 @@ public final class GameManager {
 					if (!s.isAir() && s.getDestroySpeed(level, p) < 0) {
 						return "There's an unbreakable block in the way at " + p.getX() + " " + p.getY() + " " + p.getZ() + ".";
 					}
+					// Above the ground the board needs open space, so it can't be laid through a building.
+					// Grass, flowers, snow and other things you could build straight over are fine.
+					if (dy > 0 && !s.isAir() && !s.canBeReplaced()) {
+						return "Something is in the way above the ground at " + p.getX() + " " + p.getY() + " " + p.getZ()
+								+ ". A board needs open space (grass and flowers are fine).";
+					}
 					if (s.getBlock() instanceof TileBlock) {
 						return "There are leftover MineField tiles in the way.";
 					}
@@ -171,8 +177,10 @@ public final class GameManager {
 			long now = System.currentTimeMillis();
 			for (ActiveGame g : games) {
 				// The clock only runs while someone is at the board.
+				boolean near = anyoneNear(g, 16);
+				if (near) g.lastVisitedMillis = now;
 				if (g.board.status() == Board.Status.PLAYING) {
-					if (anyoneNear(g, 16)) g.resumeTimer(now);
+					if (near) g.resumeTimer(now);
 					else g.pauseTimer(now);
 				}
 			}
@@ -190,11 +198,19 @@ public final class GameManager {
 			long now = System.currentTimeMillis();
 			int delay = MineField.config().cleanupDelaySeconds;
 			long untouchedLimit = MineField.config().untouchedBoardMinutes * 60_000L;
+			long abandonedLimit = MineField.config().abandonedGameMinutes * 60_000L;
 			Iterator<ActiveGame> it = games.iterator();
 			while (it.hasNext()) {
 				ActiveGame g = it.next();
 				if (g.board.status() == Board.Status.READY && untouchedLimit > 0 && now - g.createdMillis >= untouchedLimit) {
 					message(g, Component.literal("Nobody stepped on the " + g.label() + " board, so it was cleared away.").withStyle(ChatFormatting.GRAY));
+					restore(g);
+					it.remove();
+					dirty = true;
+					continue;
+				}
+				if (g.board.status() == Board.Status.PLAYING && abandonedLimit > 0 && now - g.lastVisitedMillis >= abandonedLimit) {
+					message(g, Component.literal("Nobody came back to the " + g.label() + " game, so the board was cleared away.").withStyle(ChatFormatting.GRAY));
 					restore(g);
 					it.remove();
 					dirty = true;

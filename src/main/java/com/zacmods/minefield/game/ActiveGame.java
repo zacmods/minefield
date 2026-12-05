@@ -27,6 +27,8 @@ public final class ActiveGame {
 
 	/** Wall-clock time the board was laid. */
 	long createdMillis;
+	/** Last time a player was near the board (not saved: a restart counts as a visit). */
+	long lastVisitedMillis = System.currentTimeMillis();
 	/** Wall-clock time the game ended, or -1. */
 	long endMillis = -1;
 	/** Play time banked while the timer was paused. */

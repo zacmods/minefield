@@ -174,7 +174,6 @@ public class MineField implements ModInitializer {
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(MineFieldCommands.build("minefield"));
-			dispatcher.register(MineFieldCommands.build("minesweeper"));
 		});
 
 		LOGGER.info("MineField loaded. Watch your step.");

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Pure Minesweeper rules with no Minecraft code in it, so it can be tested on its own.
+ * Pure mine-sweeping puzzle rules with no Minecraft code in it, so it can be tested on its own.
  * Coordinates are (x, z) grid cells, 0-based.
  */
 public final class Board {
