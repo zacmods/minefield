@@ -9,8 +9,9 @@ Lay a board on the ground, then walk across it. Every tile you step on is reveal
 - **Craft a MineField Kit:** put **TNT + Empty Map** anywhere in a crafting grid.
   - The recipe appears in your recipe book as soon as you pick up TNT or a map.
   - The kit is also in the Tools & Utilities creative tab.
-- **The guide:** the first time you get a kit, you also get the **MineField Guide**, a book with the rules.
+- **The guide:** the first time you get a kit, you also get the **MineField Guide**, an instruction manual with the rules.
   - Its best-times pages update every time you open it.
+  - Its **Settings** page lets you switch mine blasts on or off.
   - Its last page has clickable shortcuts.
   - Lost it? `/minefield guide` gives you another.
 - **Lay a board:** right-click the ground with the kit. The board stretches away from you in the direction you're facing.
@@ -68,6 +69,7 @@ Lay a board on the ground, then walk across it. Every tile you step on is reveal
 | `/minefield clear` | Remove the nearest board and put the ground back. Any player can clear a finished game. During a game, only the player who started it or an operator can. |
 | `/minefield scores [difficulty]` | Best times in chat. |
 | `/minefield guide` | Get a MineField Guide book. |
+| `/minefield explosions [on\|off]` | Show or change whether mine blasts hurt players. Changing it works for the world's owner in single player or LAN (no cheats needed) and for server operators. |
 | `/minefield reload` | Re-read the config. Operators only. |
 | `/minefield help` | List these commands. |
 
@@ -77,7 +79,7 @@ The file is created the first time the game starts. Edit it, then run `/minefiel
 
 | Setting | Default | What it does |
 |---|---|---|
-| `mineMode` | `"explosion"` | `"explosion"` = a real blast that hurts and knocks back nearby players (it never breaks blocks). `"harmless"` = boom effects only. |
+| `mineMode` | `"explosion"` | `"explosion"` = a real blast that hurts and knocks back nearby players (it never breaks blocks). `"harmless"` = boom effects only. Also changeable from the guide's Settings page or `/minefield explosions on\|off`. |
 | `explosionPower` | `1.0` | Blast strength in explosion mode. TNT is 4.0. |
 | `flagReach` | `0` | How many tiles away you can flag from. 0 = any tile you can reach (about 4 blocks). 1 = only the tiles touching yours. |
 | `cleanupDelaySeconds` | `60` | Seconds after a game ends before the board clears. 0 = wait for `/minefield clear`. |

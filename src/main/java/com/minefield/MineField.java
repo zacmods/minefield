@@ -88,6 +88,17 @@ public class MineField implements ModInitializer {
 		return hasLevel(source.permissions(), 2);
 	}
 
+	/** Game settings can be changed by the world's owner in single player / LAN (no cheats needed) or by an operator. */
+	public static boolean canChangeSettings(CommandSourceStack source) {
+		if (isOp(source)) return true;
+		ServerPlayer player = source.getPlayer();
+		return player != null && source.getServer().isSingleplayerOwner(player.nameAndId());
+	}
+
+	public static boolean canChangeSettings(ServerPlayer player) {
+		return canChangeSettings(player.createCommandSourceStack());
+	}
+
 	private static Component tooltip(String line) {
 		return Component.literal(line).withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY));
 	}
@@ -151,7 +162,7 @@ public class MineField implements ModInitializer {
 			if (!level.isClientSide() && player instanceof ServerPlayer sp) {
 				ItemStack stack = player.getItemInHand(hand);
 				if (GuideBook.isGuide(stack)) {
-					GuideBook.refresh(stack);
+					GuideBook.refresh(stack, sp);
 					sp.containerMenu.broadcastChanges();
 				}
 			}
