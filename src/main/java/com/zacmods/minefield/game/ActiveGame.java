@@ -1,4 +1,4 @@
-package com.minefield.game;
+package com.zacmods.minefield.game;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

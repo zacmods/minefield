@@ -1,4 +1,4 @@
-package com.minefield;
+package com.zacmods.minefield;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

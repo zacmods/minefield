@@ -1,4 +1,4 @@
-package com.minefield.game;
+package com.zacmods.minefield.game;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

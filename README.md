@@ -67,6 +67,7 @@ Lay a board on the ground, then walk across it. Every tile you step on is reveal
 | `/minefield start [beginner\|intermediate\|expert]` | Lay a board two blocks in front of you. |
 | `/minefield start custom <width> <depth> <mines>` | Lay a custom-size board. |
 | `/minefield clear` | Remove the nearest board and put the ground back. Any player can clear a finished game. During a game, only the player who started it or an operator can. |
+| `/minefield clear all` | Operators only: remove every board in the world and put all the ground back. Run this before removing the mod. |
 | `/minefield scores [difficulty]` | Best times in chat. |
 | `/minefield guide` | Get a MineField Guide book. |
 | `/minefield explosions [on\|off]` | Show or change whether mine blasts hurt players. Changing it works for the world's owner in single player or LAN (no cheats needed) and for server operators. |
@@ -97,6 +98,8 @@ The file is created the first time the game starts. Edit it, then run `/minefiel
 - Everything that was there is remembered and put back when the board is removed. Players standing there are lifted out of the ground.
 - Boards won't be placed over chests or other containers, unbreakable blocks, or too close to another board.
 - Board data is saved in the world folder as `minefield_boards.json`, and best times as `minefield_scores.json`.
+- Anything that ends up on a board some other way while it's in play (pistons, falling sand, dispensers) drops as items when the board clears, instead of being lost.
+- **Removing the mod:** run `/minefield clear all` first. Without the mod nothing can put the ground back, so any board still in the world leaves a hole.
 
 ## Building the .jar
 
@@ -104,18 +107,12 @@ GitHub builds the mod automatically on every push. To get the file:
 
 1. Open the **Actions** tab and click the newest run with a green tick.
 2. Download **Artifacts**.
-3. Inside is `minefield-1.0.0.jar`. Ignore the `-sources` jar.
-4. Put the jar in your `mods` folder with [Fabric API](https://modrinth.com/mod/fabric-api), using the Fabric Loader for 26.3.
+3. Inside is `minefield-1.0.0+26.3.jar`. Ignore the `-sources` jar.
+4. Put the jar in your `mods` folder with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api), using the Fabric Loader for 26.3.
 
-## Publishing on Modrinth
+## Download
 
-1. On modrinth.com, choose *Create a project* → *Mod*.
-2. Upload `minefield-1.0.0.jar` as the first version. Set these fields:
-   - **Loader:** Fabric
-   - **Game version:** 26.3
-   - **Environment:** client and server
-3. Add **Fabric API** as a required dependency.
-4. `src/main/resources/assets/minefield/icon.png` works as the project icon.
+MineField is published on CurseForge by **ZacMods**.
 
 ## Changing the look
 
