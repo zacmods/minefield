@@ -28,3 +28,12 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+      - name: test bedrock scripts
+        run: node bedrock/tests/test.mjs
+      - name: build bedrock add-on
+        run: python3 bedrock/build_packs.py . build/bedrock
+      - name: capture bedrock add-on
+        uses: actions/upload-artifact@v7
+        with:
+          name: minefield-mcaddon
+          path: build/bedrock/MineField.mcaddon

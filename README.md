@@ -114,6 +114,23 @@ GitHub builds the mod automatically on every push. To get the file:
 
 MineField is published on CurseForge by **ZacMods**.
 
+## Bedrock Edition
+
+The `bedrock/` folder makes the Bedrock add-on (`MineField.mcaddon`, Bedrock 26.60+, no experiments). GitHub builds it on every push: download **minefield-mcaddon** from the run's *Artifacts*. To build it yourself: `python3 bedrock/build_packs.py . build/bedrock`. Store text: `bedrock/CURSEFORGE.md`.
+
+| Path | What it is |
+|---|---|
+| `bedrock/build_packs.py` | Builds both packs and the .mcaddon. Reuses this repo's textures, icon and the 3D flag model |
+| `bedrock/scripts/board.js` | The puzzle rules (a port of `Board.java`) |
+| `bedrock/scripts/main.js` | Boards in the world, stepping, flags, saving, clean-up, best times, rewards, guide, settings, commands |
+| `bedrock/tests/` | 30 checks: the rules, plus whole games played against a mock of the game: `node bedrock/tests/test.mjs` |
+
+Differences from Java, because Bedrock add-ons work differently:
+- Commands are namespaced: `/minefield:start expert`, `/minefield:clear`, `/minefield:scores`, `/minefield:guide`, `/minefield:explosions off`, `/minefield:settings`, `/minefield:help`.
+- Settings live in the world (not a config file) and are changed in the guide's **Settings** screen or with `/minefield:settings`, by operators. In single player the world's owner is an operator.
+- The guide opens as menu screens instead of a written book, so best times are always current.
+- Boards and best times are saved inside the world itself.
+
 ## Changing the look
 
 All textures are 16×16 PNGs in `src/main/resources/assets/minefield/textures/`. Edit them in any pixel editor. `tools/make_assets.py` is the script that generated them, if you'd rather tweak colours in code.
