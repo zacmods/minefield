@@ -167,7 +167,7 @@ export const worldProps = new Map();
 
 export const world = {
   afterEvents: { playerPlaceBlock: signal(), playerLeave: signal() },
-  beforeEvents: { playerBreakBlock: signal(), playerInteractWithBlock: signal() },
+  beforeEvents: { playerBreakBlock: signal(), playerInteractWithBlock: signal(), itemUse: signal() },
   getAllPlayers: () => players,
   getDimension: (id) => dimensions[id],
   getDynamicProperty: (k) => worldProps.get(k),

@@ -19,7 +19,7 @@ JA = f"{JAVA}/src/main/resources/assets/{NS}"
 BP = f"{OUT}/MineField BP"
 RP = f"{OUT}/MineField RP"
 
-VERSION = [1, 0, 2]  # bump on every build sent out for testing, or Minecraft may keep the old copy
+VERSION = [1, 0, 3]  # bump on every build sent out for testing, or Minecraft may keep the old copy
 MIN_ENGINE = [1, 26, 60]
 # Keep these UUIDs the same in every release, or worlds lose the packs.
 BP_UUID = "65fc82ec-009e-4fcc-bab0-413021b1832d"
@@ -118,7 +118,7 @@ w(f"{BP}/blocks/tile.json", {
             "states": {f"{NS}:tile": {"values": {"min": 0, "max": 13}}},
         },
         "components": {
-            f"{NS}:tile": {},
+            f"{NS}:tile_click": {},  # backup for the world event; named apart from the block state
             "minecraft:display_name": "MineField Tile",
             "minecraft:geometry": "minecraft:geometry.full_block",
             "minecraft:material_instances": tile_materials("covered", "covered_side"),
@@ -139,7 +139,6 @@ w(f"{BP}/items/kit.json", {
     "minecraft:item": {
         "description": {"identifier": f"{NS}:kit", "menu_category": {"category": "equipment"}},
         "components": {
-            f"{NS}:kit": {},
             "minecraft:display_name": {"value": "MineField Kit"},
             "minecraft:icon": tex("kit"),
             "minecraft:max_stack_size": 1,
@@ -152,7 +151,6 @@ w(f"{BP}/items/guide.json", {
     "minecraft:item": {
         "description": {"identifier": f"{NS}:guide", "menu_category": {"category": "items"}},
         "components": {
-            f"{NS}:guide": {},
             "minecraft:display_name": {"value": "MineField Guide"},
             "minecraft:icon": tex("guide"),
             "minecraft:max_stack_size": 1,

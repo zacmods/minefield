@@ -162,8 +162,13 @@ const bob = new Player("Bob", dim);
 bob.location = { x: 40.5, y: 65, z: 40.5 };
 const tileState = (x, y, z) => dim.stateAt({ x, y, z }, "minefield:tile");
 // The handlers do their work on the next tick (system.run), as in the game.
-const useKitOn = (player, x, y, z) => { registry.items["minefield:kit"].onUseOn({ source: player, block: dim.getBlock({ x, y, z }) }); flush(); };
-const useTile = (player, x, y, z) => { registry.blocks["minefield:tile"].onPlayerInteract({ player, block: dim.getBlock({ x, y, z }) }); flush(); };
+// The game hears these through the world's own events, as in Minecraft.
+const KIT_STACK = { typeId: "minefield:kit" };
+const interact = (player, x, y, z, itemStack) =>
+  world.beforeEvents.playerInteractWithBlock.fire({ player, block: dim.getBlock({ x, y, z }), itemStack, isFirstEvent: true });
+const useKitOn = (player, x, y, z) => { interact(player, x, y, z, KIT_STACK); flush(); };
+const useTile = (player, x, y, z) => { interact(player, x, y, z, undefined); flush(); };
+const useItem = (player, typeId) => { world.beforeEvents.itemUse.fire({ source: player, itemStack: { typeId } }); flush(); };
 const command = (player, name, ...args) => { registry.commands[`minefield:${name}`].fn({ sourceEntity: player }, ...args); flush(); };
 const settle = async () => { for (let i = 0; i < 5; i++) { flush(); await new Promise((r) => setTimeout(r, 0)); } };
 
@@ -194,6 +199,32 @@ await test("the first time you have a kit, you also get the guide", () => {
   assert.equal(alice.container.count("minefield:guide"), 1);
   step(80);
   assert.equal(alice.container.count("minefield:guide"), 1, "only once");
+});
+
+await test("using the guide in the air opens it (through the world's item-use event)", async () => {
+  const { shown } = await import("./mock-ui.js");
+  const before = shown.length;
+  useItem(alice, "minefield:guide");
+  for (let i = 0; i < 3; i++) { await Promise.resolve(); flush(); }
+  assert.ok(shown.length > before, "the guide's page was shown");
+  assert.match(shown.at(-1)._title ?? "", /MineField/);
+});
+
+await test("using the kit in the air says how to lay a board; on a block, it doesn't say that too", () => {
+  useItem(alice, "minefield:kit");
+  flush();
+  assert.match(alice.actionBar.at(-1), /Use it on the ground/);
+  const shownBefore = alice.actionBar.length;
+  alice.isSneaking = true; // cycles instead of laying, so no board is made here
+  world.beforeEvents.itemUse.fire({ source: alice, itemStack: { typeId: "minefield:kit" } });
+  interact(alice, 200, 64, 200, KIT_STACK);
+  flush(); step(); flush(); step(); flush();
+  alice.isSneaking = false;
+  const added = alice.actionBar.slice(shownBefore);
+  assert.equal(added.length, 1, `one message for one press, got ${JSON.stringify(added)}`);
+  // put the choice back to Beginner for the tests below
+  alice.isSneaking = true; useKitOn(alice, 200, 64, 200); useKitOn(alice, 200, 64, 200); alice.isSneaking = false;
+  step(5);
 });
 
 await test("using the kit on the ground lays a Beginner board facing away from you", () => {
@@ -253,6 +284,25 @@ await test("flags: use a covered tile to plant, again to remove; nobody walks on
   assert.ok(dim.sounds.some((s) => s.id === "place.cloth"));
   useTile(alice, ...target);
   assert.equal(tileState(...target), B.COVERED);
+});
+
+await test("one press that reaches both the world event and the tile's own component flags only once", () => {
+  const b = savedBoard(1); // saved by the test above
+  let target;
+  for (let z = 0; z < 9 && !target; z++) for (let x = 0; x < 9 && !target; x++) if (!b.isOpen(x, z)) target = [x - 4, 64, z + 2];
+  const block = dim.getBlock({ x: target[0], y: target[1], z: target[2] });
+  world.beforeEvents.playerInteractWithBlock.fire({ player: alice, block, itemStack: undefined, isFirstEvent: true });
+  registry.blocks["minefield:tile_click"].onPlayerInteract({ player: alice, block });
+  flush();
+  assert.equal(tileState(...target), B.FLAGGED, "a second report would have taken the flag back off");
+  // holding the button repeats the world event, which mustn't keep toggling
+  step();
+  world.beforeEvents.playerInteractWithBlock.fire({ player: alice, block, itemStack: undefined, isFirstEvent: false });
+  flush();
+  assert.equal(tileState(...target), B.FLAGGED);
+  step();
+  useTile(alice, ...target);
+  assert.equal(tileState(...target), B.COVERED, "a new press on a later tick still works");
 });
 
 await test("flagging is refused from too far away", () => {
@@ -518,7 +568,7 @@ await test("a board laid right after the world loads isn't loaded twice", async 
   assert.deepEqual(sameAsMeadow(), []);
 });
 
-await test("the built tile block: a flag stands 1.5 blocks tall (collision box in the format its version reads)", async () => {
+await test("the built packs: flag height, the tiles' component, and items with no custom components", async () => {
   const { execFileSync } = await import("node:child_process");
   const { mkdtempSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
@@ -531,6 +581,15 @@ await test("the built tile block: a flag stands 1.5 blocks tall (collision box i
   // Block format 1.26.50 reads collision boxes as { origin, size } (min/max only arrived with 1.26.60).
   assert.ok(doc.format_version < "1.26.60");
   assert.deepEqual(flagged.components["minecraft:collision_box"], { origin: [-8, 0, -8], size: [16, 24, 16] });
+  // the tiles' component is named apart from the block and its state, and matches what the script registers
+  assert.deepEqual(doc["minecraft:block"].components["minefield:tile_click"], {});
+  assert.ok(!("minefield:tile" in doc["minecraft:block"].components));
+  assert.ok(registry.blocks["minefield:tile_click"]);
+  // the kit and guide need no custom components: the script hears them through world events
+  for (const item of ["kit", "guide"]) {
+    const comps = JSON.parse(readFileSync(join(out, "MineField BP", "items", `${item}.json`), "utf8"))["minecraft:item"].components;
+    assert.deepEqual(Object.keys(comps).filter((k) => !k.startsWith("minecraft:")), [], item);
+  }
   rmSync(out, { recursive: true, force: true });
 });
 
