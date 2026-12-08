@@ -1,6 +1,6 @@
 package com.zacmods.minefield;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -30,13 +30,13 @@ public final class MineFieldCommands {
 			start.then(Commands.literal(d.key()).executes(ctx -> start(ctx, d, 0, 0, 0)));
 		}
 		start.then(Commands.literal("custom")
-				.then(Commands.argument("width", IntegerArgumentType.integer(4, 100))
-						.then(Commands.argument("depth", IntegerArgumentType.integer(4, 100))
-								.then(Commands.argument("mines", IntegerArgumentType.integer(1, 9999))
+				.then(Commands.argument("width", IntegerArgument.integer(4, 100))
+						.then(Commands.argument("depth", IntegerArgument.integer(4, 100))
+								.then(Commands.argument("mines", IntegerArgument.integer(1, 9999))
 										.executes(ctx -> start(ctx, Difficulty.CUSTOM,
-												IntegerArgumentType.getInteger(ctx, "width"),
-												IntegerArgumentType.getInteger(ctx, "depth"),
-												IntegerArgumentType.getInteger(ctx, "mines")))))));
+												IntegerArgument.getInteger(ctx, "width"),
+												IntegerArgument.getInteger(ctx, "depth"),
+												IntegerArgument.getInteger(ctx, "mines")))))));
 
 		LiteralArgumentBuilder<CommandSourceStack> scores = Commands.literal("scores")
 				.executes(ctx -> scores(ctx, null));
