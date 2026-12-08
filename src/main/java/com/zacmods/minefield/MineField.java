@@ -34,7 +34,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.LevelResource;
@@ -111,7 +111,7 @@ public class MineField implements ModInitializer {
 		TILE = Registry.register(BuiltInRegistries.BLOCK, tileKey, new TileBlock(BlockBehaviour.Properties.of()
 				.mapColor(MapColor.GRASS)
 				.strength(1.5F, 3600000.0F)
-				.sound(SoundType.GRASS)
+				.sound(BlockSoundSets.GRASS)
 				.noLootTable()
 				.setId(tileKey)));
 
