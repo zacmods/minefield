@@ -58,11 +58,16 @@ const DEFAULT_SETTINGS = {
 
 let settingsCache;
 
+/** A deep copy of plain data. (Minecraft's script engine has no structuredClone.) */
+function copyOf(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
 function settings() {
   if (!settingsCache) {
     const saved = parseJson(world.getDynamicProperty(`${NS}:settings`), {});
-    settingsCache = { ...structuredClone(DEFAULT_SETTINGS), ...saved };
-    settingsCache.rewards = { ...structuredClone(DEFAULT_SETTINGS.rewards), ...(saved.rewards ?? {}) };
+    settingsCache = { ...copyOf(DEFAULT_SETTINGS), ...saved };
+    settingsCache.rewards = { ...copyOf(DEFAULT_SETTINGS.rewards), ...(saved.rewards ?? {}) };
   }
   return settingsCache;
 }
@@ -956,6 +961,24 @@ function register(what, fn) {
 // both, so `firstReport` lets only the first of them act.
 const tileClicks = new Map(); // player id -> { tick, from }
 
+/** Runs a player's action; if it fails, says so in chat (and the content log) instead of failing silently. */
+function guarded(player, fn) {
+  const report = (e) => {
+    console.error(`[MineField] ${e}\n${e?.stack ?? ""}`);
+    try {
+      player.sendMessage(`§c[MineField] Something went wrong: ${e}. Please report this to ZacMods.`);
+    } catch {
+      // the player left
+    }
+  };
+  try {
+    const result = fn();
+    if (result && typeof result.catch === "function") result.catch(report);
+  } catch (e) {
+    report(e);
+  }
+}
+
 function firstReport(player, from) {
   const last = tileClicks.get(player.id);
   if (last && last.tick === tick && last.from !== from) return false;
@@ -965,8 +988,8 @@ function firstReport(player, from) {
 
 register("the kit and guide (use in the air)", () => world.beforeEvents.itemUse.subscribe(({ source, itemStack }) => {
   if (!(source instanceof Player)) return;
-  if (itemStack.typeId === KIT) system.run(() => kitUsedInAir(source));
-  else if (itemStack.typeId === GUIDE) system.run(() => openGuide(source));
+  if (itemStack.typeId === KIT) system.run(() => guarded(source, () => kitUsedInAir(source)));
+  else if (itemStack.typeId === GUIDE) system.run(() => guarded(source, () => openGuide(source)));
 }));
 
 register("the kit and tiles (use on a block)", () => world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
@@ -977,10 +1000,10 @@ register("the kit and tiles (use on a block)", () => world.beforeEvents.playerIn
   const ground = { location, typeId: block.typeId };
   const holdingKit = itemStack?.typeId === KIT;
   if (!isTile && !holdingKit) return;
-  system.run(() => {
+  system.run(() => guarded(player, () => {
     if (holdingKit) kitUsedOnGround(player, ground);
     if (isTile && firstReport(player, "world")) useTile(player, location);
-  });
+  }));
 }));
 
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRegistry }) => {
@@ -988,9 +1011,9 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
     onPlayerInteract: ({ block, player }) => {
       if (!player) return;
       const location = block.location;
-      system.run(() => {
+      system.run(() => guarded(player, () => {
         if (firstReport(player, "component")) useTile(player, location);
-      });
+      }));
     },
   }));
   register("the commands", () => registerCommands(customCommandRegistry));

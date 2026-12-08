@@ -127,6 +127,21 @@ await test("tiny boards still work (no room for a 3x3 safe zone)", () => {
 
 const here = new URL(".", import.meta.url);
 const runDir = new URL("./.run/", here);
+
+// Minecraft's script engine is plain JavaScript: none of Node's or browsers' extras. Take away the ones
+// these tests don't need, so a script that leans on them fails here and not only in the game.
+for (const name of ["structuredClone", "queueMicrotask", "setImmediate", "TextEncoder", "TextDecoder", "Buffer", "fetch", "atob", "btoa"]) {
+  delete globalThis[name];
+}
+
+await test("the scripts use nothing Minecraft's script engine lacks (no structuredClone, timers, Node or browser globals)", () => {
+  const banned = /\b(structuredClone|setTimeout|setInterval|clearTimeout|setImmediate|queueMicrotask|TextEncoder|TextDecoder|Buffer|require|fetch|atob|btoa|Intl|localStorage|window|document)\b|\bprocess\.|\bperformance\.|\bcrypto\.|\.toLocale[A-Za-z]*\(/;
+  for (const file of ["main.js", "board.js"]) {
+    const code = readFileSync(new URL(`../scripts/${file}`, here), "utf8")
+      .split("\n").map((line) => line.replace(/\/\/.*$/, "").replace(/^\s*\*.*$/, "").replace(/\/\*\*.*\*\//, ""));
+    code.forEach((line, i) => assert.doesNotMatch(line, banned, `${file}:${i + 1}: ${line.trim()}`));
+  }
+});
 let loads = 0;
 
 /** Loads scripts/main.js (and board.js) with imports pointed at the mock. Each call is a fresh "world load". */
