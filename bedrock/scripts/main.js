@@ -23,6 +23,8 @@ const TILE = `${NS}:tile`;
 const KIT = `${NS}:kit`;
 const GUIDE = `${NS}:guide`;
 const TILE_STATE = `${NS}:tile`;
+/** The tiles' block component (named apart from the block and its state). */
+const TILE_CLICK = `${NS}:tile_click`;
 /** Air cleared above the tiles, so the board is walkable. */
 const HEADROOM = 3;
 
@@ -930,7 +932,7 @@ function kitUsedOnGround(player, block) {
 
 function kitUsedInAir(player) {
   system.run(() => {
-    if (lastUseOn.get(player.id) === tick) return;
+    if (tick - (lastUseOn.get(player.id) ?? -100) <= 2) return; // that press was on a block
     if (player.isSneaking) {
       cycleKit(player);
       return;
@@ -949,23 +951,46 @@ function register(what, fn) {
   }
 }
 
-system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRegistry, customCommandRegistry }) => {
-  register("the kit", () => itemComponentRegistry.registerCustomComponent(`${NS}:kit`, {
-    onUseOn: ({ source, block }) => {
-      if (source instanceof Player) system.run(() => kitUsedOnGround(source, block));
-    },
-    onUse: ({ source }) => {
-      if (source instanceof Player) system.run(() => kitUsedInAir(source));
-    },
-  }));
-  register("the guide", () => itemComponentRegistry.registerCustomComponent(`${NS}:guide`, {
-    onUse: ({ source }) => {
-      if (source instanceof Player) system.run(() => openGuide(source));
-    },
-  }));
-  register("the tiles", () => blockComponentRegistry.registerCustomComponent(`${NS}:tile`, {
+// The kit, the guide and the tiles listen to the world's own use events (the same ones the other
+// ZacMods add-ons use). The tiles also keep a block component as a backup; one press can reach
+// both, so `firstReport` lets only the first of them act.
+const tileClicks = new Map(); // player id -> { tick, from }
+
+function firstReport(player, from) {
+  const last = tileClicks.get(player.id);
+  if (last && last.tick === tick && last.from !== from) return false;
+  tileClicks.set(player.id, { tick, from });
+  return true;
+}
+
+register("the kit and guide (use in the air)", () => world.beforeEvents.itemUse.subscribe(({ source, itemStack }) => {
+  if (!(source instanceof Player)) return;
+  if (itemStack.typeId === KIT) system.run(() => kitUsedInAir(source));
+  else if (itemStack.typeId === GUIDE) system.run(() => openGuide(source));
+}));
+
+register("the kit and tiles (use on a block)", () => world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+  const { player, block, itemStack, isFirstEvent } = event;
+  if (isFirstEvent === false) return; // holding the button down repeats the event
+  const isTile = block.typeId === TILE;
+  const location = block.location;
+  const ground = { location, typeId: block.typeId };
+  const holdingKit = itemStack?.typeId === KIT;
+  if (!isTile && !holdingKit) return;
+  system.run(() => {
+    if (holdingKit) kitUsedOnGround(player, ground);
+    if (isTile && firstReport(player, "world")) useTile(player, location);
+  });
+}));
+
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRegistry }) => {
+  register("the tiles", () => blockComponentRegistry.registerCustomComponent(TILE_CLICK, {
     onPlayerInteract: ({ block, player }) => {
-      if (player) system.run(() => useTile(player, block.location));
+      if (!player) return;
+      const location = block.location;
+      system.run(() => {
+        if (firstReport(player, "component")) useTile(player, location);
+      });
     },
   }));
   register("the commands", () => registerCommands(customCommandRegistry));
