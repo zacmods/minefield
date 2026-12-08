@@ -161,8 +161,9 @@ const alice = new Player("Alice", dim);
 const bob = new Player("Bob", dim);
 bob.location = { x: 40.5, y: 65, z: 40.5 };
 const tileState = (x, y, z) => dim.stateAt({ x, y, z }, "minefield:tile");
-const useKitOn = (player, x, y, z) => registry.items["minefield:kit"].onUseOn({ source: player, block: dim.getBlock({ x, y, z }) });
-const useTile = (player, x, y, z) => registry.blocks["minefield:tile"].onPlayerInteract({ player, block: dim.getBlock({ x, y, z }) });
+// The handlers do their work on the next tick (system.run), as in the game.
+const useKitOn = (player, x, y, z) => { registry.items["minefield:kit"].onUseOn({ source: player, block: dim.getBlock({ x, y, z }) }); flush(); };
+const useTile = (player, x, y, z) => { registry.blocks["minefield:tile"].onPlayerInteract({ player, block: dim.getBlock({ x, y, z }) }); flush(); };
 const command = (player, name, ...args) => { registry.commands[`minefield:${name}`].fn({ sourceEntity: player }, ...args); flush(); };
 const settle = async () => { for (let i = 0; i < 5; i++) { flush(); await new Promise((r) => setTimeout(r, 0)); } };
 

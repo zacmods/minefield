@@ -940,24 +940,35 @@ function kitUsedInAir(player) {
   });
 }
 
+/** Runs one startup registration on its own, so a problem with one (logged) can't stop the others. */
+function register(what, fn) {
+  try {
+    fn();
+  } catch (e) {
+    console.error(`[MineField] couldn't register ${what}: ${e}`);
+  }
+}
+
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRegistry, customCommandRegistry }) => {
-  blockComponentRegistry.registerCustomComponent(`${NS}:tile`, {
-    onPlayerInteract: ({ block, player }) => {
-      if (player) useTile(player, block.location);
-    },
-  });
-  itemComponentRegistry.registerCustomComponent(`${NS}:kit`, {
+  register("the kit", () => itemComponentRegistry.registerCustomComponent(`${NS}:kit`, {
     onUseOn: ({ source, block }) => {
-      if (source instanceof Player) kitUsedOnGround(source, block);
+      if (source instanceof Player) system.run(() => kitUsedOnGround(source, block));
     },
-    onUse: ({ source }) => kitUsedInAir(source),
-  });
-  itemComponentRegistry.registerCustomComponent(`${NS}:guide`, {
     onUse: ({ source }) => {
-      system.run(() => openGuide(source));
+      if (source instanceof Player) system.run(() => kitUsedInAir(source));
     },
-  });
-  registerCommands(customCommandRegistry);
+  }));
+  register("the guide", () => itemComponentRegistry.registerCustomComponent(`${NS}:guide`, {
+    onUse: ({ source }) => {
+      if (source instanceof Player) system.run(() => openGuide(source));
+    },
+  }));
+  register("the tiles", () => blockComponentRegistry.registerCustomComponent(`${NS}:tile`, {
+    onPlayerInteract: ({ block, player }) => {
+      if (player) system.run(() => useTile(player, block.location));
+    },
+  }));
+  register("the commands", () => registerCommands(customCommandRegistry));
 });
 
 /** The first time a player has a kit, they also get the guide. */
