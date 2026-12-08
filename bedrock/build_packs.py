@@ -97,7 +97,7 @@ permutations = [{
             "pole": {"texture": tex("flag_pole"), "render_method": "alpha_test"},
             "cloth": {"texture": tex("flag_cloth"), "render_method": "alpha_test"},
         },
-        "minecraft:collision_box": {"min": [0, 0, 0], "max": [16, 24, 16]},
+        "minecraft:collision_box": {"origin": [-8, 0, -8], "size": [16, 24, 16]},  # 1.5 blocks tall, like a fence
     },
 }]
 for value in range(2, 14):

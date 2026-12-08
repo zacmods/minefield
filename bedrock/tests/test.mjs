@@ -517,5 +517,21 @@ await test("a board laid right after the world loads isn't loaded twice", async 
   assert.deepEqual(sameAsMeadow(), []);
 });
 
+await test("the built tile block: a flag stands 1.5 blocks tall (collision box in the format its version reads)", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const out = mkdtempSync(join(tmpdir(), "minefield-pack-"));
+  const repo = new URL("../..", import.meta.url).pathname;
+  execFileSync("python3", [join(repo, "bedrock/build_packs.py"), repo, out], { stdio: "ignore" });
+  const doc = JSON.parse(readFileSync(join(out, "MineField BP", "blocks", "tile.json"), "utf8"));
+  const flagged = doc["minecraft:block"].permutations.find((p) => p.condition.endsWith("== 1"));
+  // Block format 1.26.50 reads collision boxes as { origin, size } (min/max only arrived with 1.26.60).
+  assert.ok(doc.format_version < "1.26.60");
+  assert.deepEqual(flagged.components["minecraft:collision_box"], { origin: [-8, 0, -8], size: [16, 24, 16] });
+  rmSync(out, { recursive: true, force: true });
+});
+
 rmSync(runDir, { recursive: true, force: true });
 console.log(`\n${passed} checks passed`);
