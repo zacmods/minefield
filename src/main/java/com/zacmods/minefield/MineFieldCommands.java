@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.zacmods.minefield.game.ActiveGame;
 import com.zacmods.minefield.game.Difficulty;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -14,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
+import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.List;
 
@@ -47,7 +49,7 @@ public final class MineFieldCommands {
 				.then(Commands.literal("help").executes(MineFieldCommands::help))
 				.then(start)
 				.then(Commands.literal("clear").executes(MineFieldCommands::clear)
-						.then(Commands.literal("all").requires(MineField::isOp).executes(MineFieldCommands::clearAll)))
+						.then(Commands.literal("all").requires(PermissionPredicates.require(MineField.id("command.clear_all"), PermissionLevel.GAMEMASTERS)).executes(MineFieldCommands::clearAll)))
 				.then(Commands.literal("guide").executes(MineFieldCommands::guide))
 				.then(Commands.literal("explosions")
 						.executes(ctx -> explosions(ctx, null))
@@ -55,7 +57,7 @@ public final class MineFieldCommands {
 						.then(Commands.literal("off").executes(ctx -> explosions(ctx, false))))
 				.then(scores)
 				.then(Commands.literal("reload")
-						.requires(MineField::isOp)
+						.requires(PermissionPredicates.require(MineField.id("command.reload"), PermissionLevel.GAMEMASTERS))
 						.executes(ctx -> {
 							MineField.reloadConfig();
 							ctx.getSource().sendSuccess(() -> Component.literal("MineField config reloaded."), true);
