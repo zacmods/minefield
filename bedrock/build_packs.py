@@ -19,7 +19,7 @@ JA = f"{JAVA}/src/main/resources/assets/{NS}"
 BP = f"{OUT}/MineField BP"
 RP = f"{OUT}/MineField RP"
 
-VERSION = [1, 0, 0]
+VERSION = [1, 0, 1]  # bump on every build sent out for testing, or Minecraft may keep the old copy
 MIN_ENGINE = [1, 26, 60]
 # Keep these UUIDs the same in every release, or worlds lose the packs.
 BP_UUID = "65fc82ec-009e-4fcc-bab0-413021b1832d"
