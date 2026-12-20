@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.zacmods.minefield.game.ActiveGame;
 import com.zacmods.minefield.game.Difficulty;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -47,7 +48,7 @@ public final class MineFieldCommands {
 				.then(Commands.literal("help").executes(MineFieldCommands::help))
 				.then(start)
 				.then(Commands.literal("clear").executes(MineFieldCommands::clear)
-						.then(Commands.literal("all").requires(MineField::isOp).executes(MineFieldCommands::clearAll)))
+						.then(Commands.literal("all").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(MineFieldCommands::clearAll)))
 				.then(Commands.literal("guide").executes(MineFieldCommands::guide))
 				.then(Commands.literal("explosions")
 						.executes(ctx -> explosions(ctx, null))
@@ -55,7 +56,7 @@ public final class MineFieldCommands {
 						.then(Commands.literal("off").executes(ctx -> explosions(ctx, false))))
 				.then(scores)
 				.then(Commands.literal("reload")
-						.requires(MineField::isOp)
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.executes(ctx -> {
 							MineField.reloadConfig();
 							ctx.getSource().sendSuccess(() -> Component.literal("MineField config reloaded."), true);
