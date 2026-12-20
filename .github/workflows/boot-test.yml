@@ -85,6 +85,8 @@ jobs:
           echo "---- errors and warnings ----"
           grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' client.log | head -80 || true
           echo "---- checks ----"
+          echo "---- launch arguments ----"; cat build/moddev/clientRunProgramArgs.txt 2>/dev/null || ls build/moddev || true
+          echo "---- options.txt ----"; grep -iE 'graphics|backend' run/options.txt || true
           grep -qE 'Created: .*textures/atlas' client.log || { echo "Client never finished loading resources"; tail -80 client.log; exit 1; }
           if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report|ModLoadingException|Mod loading has failed|LoadingFailedException' client.log; then echo "Mixin error or crash"; exit 1; fi
           [ "$ALIVE" = 1 ] || { echo "Client exited on its own"; tail -80 client.log; exit 1; }
