@@ -62,11 +62,13 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
+          # GitHub's machines have no graphics card. Let the game use software (CPU) Vulkan, as NeoForge's own client test does.
+          JAVA_TOOL_OPTIONS: '-Drenderpearl.vulkan.allowcpudevice=true'
         run: |
           chmod +x gradlew
           ./gradlew classes --console=plain -q
           mkdir -p run
-          printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:\"opengl\"\npauseOnLostFocus:false\ntutorialStep:none\n" > run/options.txt
+          printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\n" > run/options.txt
           Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
           sleep 2
           (timeout -k 30 900 ./gradlew runClient --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
