@@ -1,6 +1,6 @@
 # MineField
 
-A mine-sweeping puzzle you play on foot. A Fabric mod for **Minecraft Java 26.4**.
+A mine-sweeping puzzle you play on foot. A NeoForge mod for **Minecraft Java 26.4**. (This is the NeoForge edition; the Fabric edition lives on `main`.)
 
 Lay a board on the ground, then walk across it. Every tile you step on is revealed. Numbers tell you how many mines touch that tile. Plant flags on the tiles you think are mines. Clear every safe tile to win.
 
@@ -56,7 +56,7 @@ Lay a board on the ground, then walk across it. Every tile you step on is reveal
 
 **Multiplayer:** any number of players can work on the same board. Everyone who steps or flags counts as a participant, and each of them gets the reward.
 
-> The mod has to be installed on **both the server and every player's game**, because it adds new blocks. Fabric API is required.
+> The mod has to be installed on **both the server and every player's game**, because it adds new blocks. NeoForge is the only requirement.
 
 ## Commands
 
@@ -107,8 +107,8 @@ GitHub builds the mod automatically on every push. To get the file:
 
 1. Open the **Actions** tab and click the newest run with a green tick.
 2. Download **Artifacts**.
-3. Inside is `minefield-1.0.0+26.4.jar`. Ignore the `-sources` jar.
-4. Put the jar in your `mods` folder with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api), using the Fabric Loader for 26.4.
+3. Inside is `minefield-neoforge-1.0.0+26.4-neoforge.jar`.
+4. Put the jar in your `mods` folder, using NeoForge for 26.4.
 
 ## Download
 
@@ -122,11 +122,13 @@ All textures are 16×16 PNGs in `src/main/resources/assets/minefield/textures/`.
 
 Each jar works with one Minecraft version (and that version's hotfixes, like 26.4.1). The jar name ends in the version it's for.
 
-| Minecraft | Branch | Jar name ends in |
+| Minecraft | Fabric branch | NeoForge branch |
 |---|---|---|
-| 26.4 | `main` | `+26.4.jar` |
-| 26.3 | `26.3` | `+26.3.jar` |
+| 26.4 | `main` | `neoforge-26.4` |
+| 26.3 | `26.3` | `neoforge-26.3` |
+| 26.2 | `26.2` | `neoforge-26.2` |
+| 26.1 | `26.1` | `neoforge-26.1` |
 
-To build the 26.3 version, run the build on the `26.3` branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
+To build a version, run the build on its branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
 
-When the next Minecraft version comes out, first copy `main` to a branch named after the current version (for example `26.4`), then update `main` to the new version. Players on older versions can keep using the older files on CurseForge.
+The game code is the same on both loaders. Only `MineField.java` (events and registration), `MineFieldConfig.java` (config folder), the command permission checks and the build files differ, so a fix to the game itself can be copied across branches as-is.
