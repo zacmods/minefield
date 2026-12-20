@@ -18,10 +18,6 @@ neoForge {
 	runs {
 		client {
 			client()
-			// CI only has a software renderer, which can't run Vulkan (the 26.4 default).
-			if (providers.gradleProperty('forceOpenGl').isPresent()) {
-				programArguments.addAll('--graphicsBackend', 'opengl')
-			}
 		}
 		server {
 			server()

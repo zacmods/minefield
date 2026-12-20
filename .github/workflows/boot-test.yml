@@ -69,7 +69,7 @@ jobs:
           printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:\"opengl\"\npauseOnLostFocus:false\ntutorialStep:none\n" > run/options.txt
           Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
           sleep 2
-          (timeout -k 30 900 ./gradlew runClient -PforceOpenGl --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
+          (timeout -k 30 900 ./gradlew runClient --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
           # Resource loading builds every entity renderer, so client mixins on renderers apply here.
           for i in $(seq 1 400); do
             grep -qE 'Created: .*textures/atlas|BOOT-TEST EXIT' client.log && break
