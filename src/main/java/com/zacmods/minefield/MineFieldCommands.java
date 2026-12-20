@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Prediction;
 
 import java.util.List;
 
@@ -150,7 +149,7 @@ public final class MineFieldCommands {
 
 	private static int guide(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		ServerPlayer player = ctx.getSource().getPlayerOrException();
-		player.getInventory().placeItemBackInInventory(GuideBook.create(player), Prediction.SERVER_ONLY);
+		player.getInventory().placeItemBackInInventory(GuideBook.create(player));
 		player.sendSystemMessage(Component.literal("You got the MineField Guide. Open it any time for the rules and the latest best times.")
 				.withStyle(ChatFormatting.GREEN));
 		return 1;

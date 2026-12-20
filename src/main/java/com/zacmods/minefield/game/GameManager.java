@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -397,7 +396,7 @@ public final class GameManager {
 				int left = reward.count;
 				while (left > 0) {
 					int n = Math.min(left, 64);
-					p.getInventory().placeItemBackInInventory(new ItemStack(item, n), Prediction.SERVER_ONLY);
+					p.getInventory().placeItemBackInInventory(new ItemStack(item, n));
 					left -= n;
 				}
 				if (!got.isEmpty()) got.append(", ");
