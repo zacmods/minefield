@@ -2,7 +2,7 @@ package com.zacmods.minefield;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.Reader;
 import java.io.Writer;
@@ -74,7 +74,7 @@ public final class MineFieldConfig {
 	}
 
 	private static Path path() {
-		return FabricLoader.getInstance().getConfigDir().resolve("minefield.json");
+		return FMLPaths.CONFIGDIR.get().resolve("minefield.json");
 	}
 
 	public static MineFieldConfig load() {
