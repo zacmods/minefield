@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="${forge_major_range}"
+license="MIT"
+issueTrackerURL="https://github.com/zacmods/minefield/issues"
+
+[[mods]]
+modId="minefield"
+version="${mod_version}"
+displayName="MineField"
+authors="ZacMods"
+logoFile="assets/minefield/icon.png"
+description='''
+A mine-sweeping puzzle you play on foot. Lay a board on the ground, walk onto tiles to reveal them, and plant flags on the mines. Works in multiplayer.
+'''
+
+[[dependencies.minefield]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_major_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.minefield]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

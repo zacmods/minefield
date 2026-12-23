@@ -3,20 +3,10 @@ package com.zacmods.minefield;
 import com.zacmods.minefield.block.TileBlock;
 import com.zacmods.minefield.game.GameManager;
 import com.zacmods.minefield.item.KitItem;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,23 +18,39 @@ import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.common.util.Result;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
 import java.util.List;
 import org.slf4j.LoggerFactory;
 
-public class MineField implements ModInitializer {
+@Mod(MineField.MOD_ID)
+public class MineField {
 	public static final String MOD_ID = "minefield";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
@@ -103,79 +109,99 @@ public class MineField implements ModInitializer {
 		return Component.literal(line).withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY));
 	}
 
-	@Override
-	public void onInitialize() {
+	public MineField(FMLJavaModLoadingContext context) {
 		config = MineFieldConfig.load();
 
-		ResourceKey<Block> tileKey = ResourceKey.create(Registries.BLOCK, id("tile"));
-		TILE = Registry.register(BuiltInRegistries.BLOCK, tileKey, new TileBlock(BlockBehaviour.Properties.of()
-				.mapColor(MapColor.GRASS)
-				.strength(1.5F, 3600000.0F)
-				.sound(SoundType.GRASS)
-				.noLootTable()
-				.setId(tileKey)));
+		BusGroup modBus = context.getModBusGroup();
+		RegisterEvent.getBus(modBus).addListener(MineField::register);
+		BuildCreativeModeTabContentsEvent.BUS.addListener(event -> {
+			if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(KIT);
+		});
 
-		ResourceKey<Item> kitKey = ResourceKey.create(Registries.ITEM, id("kit"));
-		KIT = Registry.register(BuiltInRegistries.ITEM, kitKey, new KitItem(new Item.Properties()
-				.stacksTo(1)
-				.component(DataComponents.LORE, new ItemLore(List.of(
-						tooltip("Right-click ground: lay a board"),
-						tooltip("Sneak + right-click: change difficulty"))))
-				.setId(kitKey)));
-
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(KIT));
-
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-			Path world = server.getWorldPath(LevelResource.ROOT);
+		ServerStartedEvent.BUS.addListener(event -> {
+			Path world = event.getServer().getWorldPath(LevelResource.ROOT);
 			scores = new Scores(world.resolve("minefield_scores.json"));
-			GAMES.load(server, world.resolve("minefield_boards.json"));
+			GAMES.load(event.getServer(), world.resolve("minefield_boards.json"));
 		});
 		// Boards stay in the world when it closes, and pick up where they left off next time.
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+		ServerStoppingEvent.BUS.addListener(event -> {
 			GAMES.unload();
 			scores = null;
 		});
-		ServerTickEvents.END_SERVER_TICK.register(GAMES::tick);
+		TickEvent.ServerTickEvent.Post.BUS.addListener(event -> GAMES.tick(event.server()));
 
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (player.isSpectator()) return InteractionResult.PASS;
-			BlockPos pos = hit.getBlockPos();
-			if (level.isClientSide()) {
-				// The client can't see the game, so just stop it placing blocks on tiles; the server decides the rest.
-				return level.getBlockState(pos).getBlock() instanceof TileBlock ? InteractionResult.SUCCESS : InteractionResult.PASS;
-			}
-			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel sl)) return InteractionResult.PASS;
-			if (GAMES.tileOwner(sl, pos) != null) {
-				if (hand == InteractionHand.MAIN_HAND) GAMES.useTile(sp, pos);
-				return InteractionResult.SUCCESS;
-			}
-			// No building bridges over the minefield.
-			if (player.getItemInHand(hand).getItem() instanceof BlockItem && GAMES.aboveOwner(sl, pos.relative(hit.getDirection())) != null) {
-				sp.sendOverlayMessage(Component.literal("No building over the minefield!").withStyle(ChatFormatting.YELLOW));
-				return InteractionResult.FAIL;
-			}
-			return InteractionResult.PASS;
+		// Returning true cancels the click. A cancelled click still reaches the server, which runs this again and decides the rest.
+		PlayerInteractEvent.RightClickBlock.BUS.addListener(event -> {
+			InteractionResult result = useBlock(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+			if (result == InteractionResult.PASS) return false;
+			event.setCancellationResult(result);
+			return true;
 		});
 
 		// Rewrite the guide's best-times pages just before the book opens.
-		UseItemCallback.EVENT.register((player, level, hand) -> {
-			if (!level.isClientSide() && player instanceof ServerPlayer sp) {
-				ItemStack stack = player.getItemInHand(hand);
+		PlayerInteractEvent.RightClickItem.BUS.addListener(event -> {
+			if (!event.getLevel().isClientSide() && event.getEntity() instanceof ServerPlayer sp) {
+				ItemStack stack = event.getItemStack();
 				if (GuideBook.isGuide(stack)) {
 					GuideBook.refresh(stack, sp);
 					sp.containerMenu.broadcastChanges();
 				}
 			}
-			return InteractionResult.PASS;
 		});
 
-		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
-				!(level instanceof ServerLevel sl) || GAMES.tileOwner(sl, pos) == null);
-
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-			dispatcher.register(MineFieldCommands.build("minefield"));
+		// Forge blocks a break when the result is DENY (and then tells the client the tile is still there).
+		BlockEvent.BreakEvent.BUS.addListener(event -> {
+			if (event.getLevel() instanceof ServerLevel sl && GAMES.tileOwner(sl, event.getPos()) != null) {
+				event.setResult(Result.DENY);
+			}
 		});
+
+		RegisterCommandsEvent.BUS.addListener(event ->
+				event.getDispatcher().register(MineFieldCommands.build("minefield")));
 
 		LOGGER.info("MineField loaded. Watch your step.");
+	}
+
+	private static void register(RegisterEvent event) {
+		event.register(Registries.BLOCK, helper -> {
+			ResourceKey<Block> tileKey = ResourceKey.create(Registries.BLOCK, id("tile"));
+			TILE = new TileBlock(BlockBehaviour.Properties.of()
+					.mapColor(MapColor.GRASS)
+					.strength(1.5F, 3600000.0F)
+					.sound(SoundType.GRASS)
+					.noLootTable()
+					.setId(tileKey));
+			helper.register(id("tile"), TILE);
+		});
+		event.register(Registries.ITEM, helper -> {
+			ResourceKey<Item> kitKey = ResourceKey.create(Registries.ITEM, id("kit"));
+			KIT = new KitItem(new Item.Properties()
+					.stacksTo(1)
+					.component(DataComponents.LORE, new ItemLore(List.of(
+							tooltip("Right-click ground: lay a board"),
+							tooltip("Sneak + right-click: change difficulty"))))
+					.setId(kitKey));
+			helper.register(id("kit"), KIT);
+		});
+	}
+
+	private static InteractionResult useBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+		if (player.isSpectator()) return InteractionResult.PASS;
+		BlockPos pos = hit.getBlockPos();
+		if (level.isClientSide()) {
+			// The client can't see the game, so just stop it placing blocks on tiles; the server decides the rest.
+			return level.getBlockState(pos).getBlock() instanceof TileBlock ? InteractionResult.SUCCESS : InteractionResult.PASS;
+		}
+		if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel sl)) return InteractionResult.PASS;
+		if (GAMES.tileOwner(sl, pos) != null) {
+			if (hand == InteractionHand.MAIN_HAND) GAMES.useTile(sp, pos);
+			return InteractionResult.SUCCESS;
+		}
+		// No building bridges over the minefield.
+		if (player.getItemInHand(hand).getItem() instanceof BlockItem && GAMES.aboveOwner(sl, pos.relative(hit.getDirection())) != null) {
+			sp.sendOverlayMessage(Component.literal("No building over the minefield!").withStyle(ChatFormatting.YELLOW));
+			return InteractionResult.FAIL;
+		}
+		return InteractionResult.PASS;
 	}
 }
