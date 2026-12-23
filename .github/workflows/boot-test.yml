@@ -1,8 +1,8 @@
 name: Boot test
 
 # Starts the mod in a real dedicated server and a real client (on a virtual display) and fails if
-# either one crashes or reports a mixin or data error for this mod. A successful compile can't catch
-# those: mixins name their target methods as text, and data files are only read when the game starts.
+# either one crashes or reports a mod-loading or data error for this mod. A successful compile can't catch
+# those: event and registry wiring, mod metadata and data files are only checked when the game starts.
 
 on:
   push:
@@ -29,19 +29,19 @@ jobs:
           mkdir -p run
           echo "eula=true" > run/eula.txt
           printf 'online-mode=false\n' > run/server.properties
-          (timeout -k 30 600 ./gradlew runServer --args="--nogui" --console=plain > server.log 2>&1; echo "BOOT-TEST EXIT $?" >> server.log) &
+          (timeout -k 30 600 ./gradlew runServer --console=plain > server.log 2>&1; echo "BOOT-TEST EXIT $?" >> server.log) &
           for i in $(seq 1 280); do
             grep -qE 'Done \([0-9.]+s\)|BOOT-TEST EXIT' server.log && break
             sleep 2
           done
           sleep 5
-          pkill -f 'devlaunchinjector|KnotServer|runServer' || true
+          pkill -f 'net.minecraftforge|runServer' || true
           sleep 3
           echo "---- errors and warnings ----"
           grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' server.log | grep -vE 'Could not find a valid server icon|You are running in offline mode' | head -80 || true
           echo "---- checks ----"
           grep -qE 'Done \([0-9.]+s\)' server.log || { echo "Server never finished starting"; tail -60 server.log; exit 1; }
-          if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report' server.log; then echo "Mixin error or crash"; exit 1; fi
+          if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report|ModLoadingException|Mod loading has failed|LoadingFailedException' server.log; then echo "Mixin error or crash"; exit 1; fi
           if grep -E '/(ERROR|WARN)\]' server.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s data"; exit 1; fi
           echo "Server started cleanly with $MOD_ID"
 
@@ -62,6 +62,8 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
+          # GitHub's machines have no graphics card. Let the game use software (CPU) Vulkan.
+          JAVA_TOOL_OPTIONS: '-Drenderpearl.vulkan.allowcpudevice=true'
         run: |
           chmod +x gradlew
           ./gradlew classes --console=plain -q
@@ -78,13 +80,13 @@ jobs:
           # Give the title screen time to finish loading (or to crash).
           for i in $(seq 1 45); do grep -q 'BOOT-TEST EXIT' client.log && break; sleep 2; done
           ALIVE=1; grep -q 'BOOT-TEST EXIT' client.log && ALIVE=0
-          pkill -f 'devlaunchinjector|KnotClient|runClient' || true
+          pkill -f 'net.minecraftforge|runClient' || true
           sleep 3
           echo "---- errors and warnings ----"
           grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' client.log | head -80 || true
           echo "---- checks ----"
           grep -qE 'Created: .*textures/atlas' client.log || { echo "Client never finished loading resources"; tail -80 client.log; exit 1; }
-          if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report' client.log; then echo "Mixin error or crash"; exit 1; fi
+          if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report|ModLoadingException|Mod loading has failed|LoadingFailedException' client.log; then echo "Mixin error or crash"; exit 1; fi
           [ "$ALIVE" = 1 ] || { echo "Client exited on its own"; tail -80 client.log; exit 1; }
           if grep -E '/(ERROR|WARN)\]' client.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s assets"; exit 1; fi
           echo "Client loaded cleanly with $MOD_ID"

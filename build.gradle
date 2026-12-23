@@ -1,33 +1,59 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'java'
+	id 'net.minecraftforge.gradle' version "${forgegradle_version}"
 }
 
+version = project.mod_version
+group = project.mod_group_id
+
 base {
-	archivesName = "minefield"
+	archivesName = "minefield-forge"
+}
+
+// Mojang ships Java 25 with 26.1 and later.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+minecraft {
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			// Fail loudly at start-up if an event listener is wired up wrong.
+			systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+		}
+		register('client')
+		register('server') {
+			args '--nogui'
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
 }
 
+// Fills in the versions in META-INF/mods.toml.
 processResources {
-	def version = project.version
-	inputs.property "version", version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": version
+	def props = [
+			mod_version            : mod_version,
+			forge_major_range      : forge_major_range,
+			minecraft_version_range: minecraft_version_range,
+	]
+	inputs.properties props
+	filesMatching("META-INF/mods.toml") {
+		expand props
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-}
-
-java {
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	options.encoding = 'UTF-8'
+	options.release = 25
 }
 
 jar {
