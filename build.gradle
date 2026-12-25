@@ -26,9 +26,12 @@ tasks.withType(JavaCompile).configureEach {
 	it.options.release = 21
 }
 
+// Loom needs Java 25 to run Gradle, but Minecraft 1.21.2 ships with Java 21,
+// so the mod is compiled and the test game is launched with a Java 21 toolchain.
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
 }
 
 jar {

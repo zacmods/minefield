@@ -20,7 +20,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: |
+            21
+            25
+      - name: Let Gradle find the Java 21 toolchain
+        run: mkdir -p ~/.gradle && echo "org.gradle.java.installations.fromEnv=JAVA_HOME_21_X64" >> ~/.gradle/gradle.properties
       - uses: gradle/actions/setup-gradle@v4
       - name: Boot a dedicated server
         run: |
@@ -52,7 +56,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: |
+            21
+            25
+      - name: Let Gradle find the Java 21 toolchain
+        run: mkdir -p ~/.gradle && echo "org.gradle.java.installations.fromEnv=JAVA_HOME_21_X64" >> ~/.gradle/gradle.properties
       - uses: gradle/actions/setup-gradle@v4
       - name: Install a virtual display
         run: |
