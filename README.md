@@ -1,6 +1,6 @@
 # MineField
 
-A mine-sweeping puzzle you play on foot. A Fabric mod for **Minecraft Java 26.4**.
+A mine-sweeping puzzle you play on foot. A Fabric mod for **Minecraft Java 1.21.2 and 1.21.3**.
 
 Lay a board on the ground, then walk across it. Every tile you step on is revealed. Numbers tell you how many mines touch that tile. Plant flags on the tiles you think are mines. Clear every safe tile to win.
 
@@ -107,8 +107,8 @@ GitHub builds the mod automatically on every push. To get the file:
 
 1. Open the **Actions** tab and click the newest run with a green tick.
 2. Download **Artifacts**.
-3. Inside is `minefield-1.0.0+26.4.jar`. Ignore the `-sources` jar.
-4. Put the jar in your `mods` folder with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api), using the Fabric Loader for 26.4.
+3. Inside is `minefield-1.0.0+1.21.2.jar`. Ignore the `-sources` jar.
+4. Put the jar in your `mods` folder with [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api), using the Fabric Loader for 1.21.2 or 1.21.3.
 
 ## Download
 
@@ -120,12 +120,13 @@ All textures are 16×16 PNGs in `src/main/resources/assets/minefield/textures/`.
 
 ## Minecraft versions
 
-Each jar works with one Minecraft version (and that version's hotfixes, like 26.4.1). The jar name ends in the version it's for.
+Each jar works with one Minecraft version (and that version's hotfixes; the 1.21.2 jar also runs on 1.21.3). The jar name ends in the version it's for.
 
 | Minecraft | Branch | Jar name ends in |
 |---|---|---|
 | 26.4 | `main` | `+26.4.jar` |
 | 26.3 | `26.3` | `+26.3.jar` |
+| 1.21.2–1.21.3 | `1.21.2` | `+1.21.2.jar` |
 
 To build the 26.3 version, run the build on the `26.3` branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
 

@@ -10,13 +10,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -57,7 +56,7 @@ public final class GameManager {
 	 * Returns an error message, or null on success.
 	 */
 	public String start(ServerPlayer player, BlockPos start, Direction facing, Difficulty difficulty, int width, int depth, int mines) {
-		ServerLevel level = player.level();
+		ServerLevel level = player.serverLevel();
 		if (facing.getAxis() == Direction.Axis.Y) facing = Direction.NORTH;
 		boolean alongZ = facing.getAxis() == Direction.Axis.Z;
 		int sizeX = alongZ ? width : depth;
@@ -118,7 +117,7 @@ public final class GameManager {
 		playSound(level, start.above(), "minecraft:block.beacon.activate", 0.8F, 1.4F);
 		message(game, Component.literal("A " + game.label() + " board is ready. Walk onto a tile to step on it. Right-click a nearby tile to plant or remove a flag.")
 				.withStyle(ChatFormatting.GREEN));
-		MineField.LOGGER.info("{} started a {} board at {} {} {}", player.getGameProfile().name(), game.label(), minX, y, minZ);
+		MineField.LOGGER.info("{} started a {} board at {} {} {}", player.getGameProfile().getName(), game.label(), minX, y, minZ);
 		return null;
 	}
 
@@ -138,7 +137,7 @@ public final class GameManager {
 		ActiveGame best = null;
 		double bestDist = maxDistance * maxDistance;
 		for (ActiveGame g : games) {
-			if (g.level != player.level()) continue;
+			if (g.level != player.serverLevel()) continue;
 			double cx = Math.max(g.minX, Math.min(g.maxX() + 1, player.getX()));
 			double cz = Math.max(g.minZ, Math.min(g.maxZ() + 1, player.getZ()));
 			double dx = player.getX() - cx, dz = player.getZ() - cz, dy = player.getY() - g.y;
@@ -165,7 +164,7 @@ public final class GameManager {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (player.isSpectator() || !player.onGround() || !player.isAlive()) continue;
 			BlockPos under = BlockPos.containing(player.getX(), player.getY() - 0.05, player.getZ());
-			ActiveGame game = tileOwner(player.level(), under);
+			ActiveGame game = tileOwner(player.serverLevel(), under);
 			if (game == null || game.board.isOver()) continue;
 			int gx = under.getX() - game.minX, gz = under.getZ() - game.minZ;
 			if (game.board.isOpen(gx, gz) || game.board.isFlagged(gx, gz)) continue;
@@ -186,8 +185,8 @@ public final class GameManager {
 			}
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				for (ActiveGame g : games) {
-					if (g.isNear(player.level(), player.getX(), player.getY(), player.getZ(), 6)) {
-						player.sendOverlayMessage(statusLine(g));
+					if (g.isNear(player.serverLevel(), player.getX(), player.getY(), player.getZ(), 6)) {
+						player.displayClientMessage(statusLine(g), true);
 						break;
 					}
 				}
@@ -239,7 +238,7 @@ public final class GameManager {
 	 * Returns true if the click was on an active board (so nothing else should happen).
 	 */
 	public boolean useTile(ServerPlayer player, BlockPos pos) {
-		ActiveGame game = tileOwner(player.level(), pos);
+		ActiveGame game = tileOwner(player.serverLevel(), pos);
 		if (game == null) return false;
 		if (game.board.isOver()) return true;
 		int gx = pos.getX() - game.minX, gz = pos.getZ() - game.minZ;
@@ -253,7 +252,7 @@ public final class GameManager {
 			String hint = reach <= 0 ? "Stand on or beside the board to flag tiles."
 					: reach == 1 ? "Walk next to that tile first."
 					: "Walk within " + reach + " tiles of that one first.";
-			player.sendOverlayMessage(Component.literal(hint).withStyle(ChatFormatting.YELLOW));
+			player.displayClientMessage(Component.literal(hint).withStyle(ChatFormatting.YELLOW), true);
 			return true;
 		}
 
@@ -263,7 +262,7 @@ public final class GameManager {
 			return true;
 		}
 		if (!game.board.isFlagged(gx, gz) && someoneStandsOn(game, pos)) {
-			player.sendOverlayMessage(Component.literal("Someone is standing there.").withStyle(ChatFormatting.YELLOW));
+			player.displayClientMessage(Component.literal("Someone is standing there.").withStyle(ChatFormatting.YELLOW), true);
 			return true;
 		}
 		Board.Result r = game.board.toggleFlag(gx, gz);
@@ -285,7 +284,7 @@ public final class GameManager {
 	}
 
 	private void join(ActiveGame game, ServerPlayer player) {
-		game.participants.putIfAbsent(player.getUUID(), player.getGameProfile().name());
+		game.participants.putIfAbsent(player.getUUID(), player.getGameProfile().getName());
 	}
 
 	// ------------------------------------------------------------------ results
@@ -327,7 +326,7 @@ public final class GameManager {
 			// NONE: hurts and knocks back nearby entities, never breaks blocks.
 			game.level.explode((Entity) null, cx, cy, cz, Math.max(0.1F, cfg.explosionPower), Level.ExplosionInteraction.NONE);
 		}
-		String who = actor != null ? actor.getGameProfile().name() : "Someone";
+		String who = actor != null ? actor.getGameProfile().getName() : "Someone";
 		message(game, Component.literal("BOOM! " + who + " stepped on a mine after " + Scores.formatTime(game.elapsedSeconds())
 				+ ". Game over." + clearHint()).withStyle(ChatFormatting.RED));
 	}
@@ -385,7 +384,7 @@ public final class GameManager {
 				if (reward == null || reward.item == null || reward.count <= 0) continue;
 				Item item;
 				try {
-					item = BuiltInRegistries.ITEM.getValue(Identifier.parse(reward.item));
+					item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(reward.item));
 				} catch (Exception e) {
 					MineField.LOGGER.warn("Bad reward item id in config: {}", reward.item);
 					continue;
@@ -397,7 +396,7 @@ public final class GameManager {
 				int left = reward.count;
 				while (left > 0) {
 					int n = Math.min(left, 64);
-					p.getInventory().placeItemBackInInventory(new ItemStack(item, n), Prediction.SERVER_ONLY);
+					p.getInventory().placeItemBackInInventory(new ItemStack(item, n));
 					left -= n;
 				}
 				if (!got.isEmpty()) got.append(", ");
@@ -461,7 +460,7 @@ public final class GameManager {
 
 	private boolean anyoneNear(ActiveGame g, double margin) {
 		for (ServerPlayer p : g.level.players()) {
-			if (!p.isSpectator() && g.isNear(p.level(), p.getX(), p.getY(), p.getZ(), margin)) return true;
+			if (!p.isSpectator() && g.isNear(p.serverLevel(), p.getX(), p.getY(), p.getZ(), margin)) return true;
 		}
 		return false;
 	}
@@ -485,7 +484,7 @@ public final class GameManager {
 			game.level.setBlock(positions.get(i), game.savedStates.get(i), SET_FLAGS);
 		}
 		for (ServerPlayer p : game.level.players()) {
-			if (!game.isNear(p.level(), p.getX(), p.getY(), p.getZ(), 0.5)) continue;
+			if (!game.isNear(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 0.5)) continue;
 			BlockPos feet = p.blockPosition();
 			int safeY = feet.getY();
 			int limit = game.level.getMaxY() - 2;
@@ -494,7 +493,7 @@ public final class GameManager {
 				safeY++;
 			}
 			if (safeY != feet.getY()) {
-				p.connection.teleport(p.getX(), safeY, p.getZ(), p.getYRot(), p.getXRot());
+				p.teleportTo(p.getX(), safeY, p.getZ());
 			}
 		}
 	}
@@ -541,14 +540,14 @@ public final class GameManager {
 	private void message(ActiveGame game, Component text) {
 		for (ServerPlayer p : game.level.players()) {
 			if (game.participants.containsKey(p.getUUID()) || p.getUUID().equals(game.creator)
-					|| game.isNear(p.level(), p.getX(), p.getY(), p.getZ(), 16)) {
+					|| game.isNear(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 16)) {
 				p.sendSystemMessage(text);
 			}
 		}
 	}
 
 	private static void playSound(ServerLevel level, BlockPos pos, String id, float volume, float pitch) {
-		SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(id));
+		SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(ResourceLocation.parse(id));
 		if (sound != null) level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch);
 	}
 }

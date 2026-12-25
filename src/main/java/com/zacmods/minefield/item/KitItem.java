@@ -30,8 +30,8 @@ public class KitItem extends Item {
 		}
 		if (player instanceof ServerPlayer sp) {
 			Difficulty d = MineField.games().kitChoice(sp);
-			sp.sendOverlayMessage(Component.literal("Kit set to " + d.displayName + ". Right-click the ground to lay the board (sneak to change).")
-					.withStyle(ChatFormatting.YELLOW));
+			sp.displayClientMessage(Component.literal("Kit set to " + d.displayName + ". Right-click the ground to lay the board (sneak to change).")
+					.withStyle(ChatFormatting.YELLOW), true);
 		}
 		return InteractionResult.PASS;
 	}
@@ -61,7 +61,7 @@ public class KitItem extends Item {
 
 	private static void cycle(ServerPlayer sp) {
 		Difficulty d = MineField.games().cycleKitChoice(sp);
-		sp.sendOverlayMessage(Component.literal("MineField Kit: " + d.displayName + " (" + d.width + "x" + d.depth + ", " + d.mines + " mines)")
-				.withStyle(ChatFormatting.AQUA));
+		sp.displayClientMessage(Component.literal("MineField Kit: " + d.displayName + " (" + d.width + "x" + d.depth + ", " + d.mines + " mines)")
+				.withStyle(ChatFormatting.AQUA), true);
 	}
 }

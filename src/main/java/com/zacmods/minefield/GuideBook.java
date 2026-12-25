@@ -152,7 +152,7 @@ public final class GuideBook {
 		return Component.literal("▶ " + label).withStyle(style -> style
 				.withColor(ChatFormatting.DARK_BLUE)
 				.withUnderlined(true)
-				.withClickEvent(new ClickEvent.RunCommand(command))
-				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to run " + command))));
+				.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
+				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to run " + command))));
 	}
 }

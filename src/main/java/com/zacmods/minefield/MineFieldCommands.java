@@ -1,12 +1,11 @@
 package com.zacmods.minefield;
 
-import net.minecraft.commands.arguments.IntegerArgument;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.zacmods.minefield.game.ActiveGame;
 import com.zacmods.minefield.game.Difficulty;
-import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -14,8 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Prediction;
-import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.List;
 
@@ -30,13 +27,13 @@ public final class MineFieldCommands {
 			start.then(Commands.literal(d.key()).executes(ctx -> start(ctx, d, 0, 0, 0)));
 		}
 		start.then(Commands.literal("custom")
-				.then(Commands.argument("width", IntegerArgument.integer(4, 100))
-						.then(Commands.argument("depth", IntegerArgument.integer(4, 100))
-								.then(Commands.argument("mines", IntegerArgument.integer(1, 9999))
+				.then(Commands.argument("width", IntegerArgumentType.integer(4, 100))
+						.then(Commands.argument("depth", IntegerArgumentType.integer(4, 100))
+								.then(Commands.argument("mines", IntegerArgumentType.integer(1, 9999))
 										.executes(ctx -> start(ctx, Difficulty.CUSTOM,
-												IntegerArgument.getInteger(ctx, "width"),
-												IntegerArgument.getInteger(ctx, "depth"),
-												IntegerArgument.getInteger(ctx, "mines")))))));
+												IntegerArgumentType.getInteger(ctx, "width"),
+												IntegerArgumentType.getInteger(ctx, "depth"),
+												IntegerArgumentType.getInteger(ctx, "mines")))))));
 
 		LiteralArgumentBuilder<CommandSourceStack> scores = Commands.literal("scores")
 				.executes(ctx -> scores(ctx, null));
@@ -49,7 +46,7 @@ public final class MineFieldCommands {
 				.then(Commands.literal("help").executes(MineFieldCommands::help))
 				.then(start)
 				.then(Commands.literal("clear").executes(MineFieldCommands::clear)
-						.then(Commands.literal("all").requires(PermissionPredicates.require(MineField.id("command.clear_all"), PermissionLevel.GAMEMASTERS)).executes(MineFieldCommands::clearAll)))
+						.then(Commands.literal("all").requires(MineField::isOp).executes(MineFieldCommands::clearAll)))
 				.then(Commands.literal("guide").executes(MineFieldCommands::guide))
 				.then(Commands.literal("explosions")
 						.executes(ctx -> explosions(ctx, null))
@@ -57,7 +54,7 @@ public final class MineFieldCommands {
 						.then(Commands.literal("off").executes(ctx -> explosions(ctx, false))))
 				.then(scores)
 				.then(Commands.literal("reload")
-						.requires(PermissionPredicates.require(MineField.id("command.reload"), PermissionLevel.GAMEMASTERS))
+						.requires(MineField::isOp)
 						.executes(ctx -> {
 							MineField.reloadConfig();
 							ctx.getSource().sendSuccess(() -> Component.literal("MineField config reloaded."), true);
@@ -152,7 +149,7 @@ public final class MineFieldCommands {
 
 	private static int guide(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		ServerPlayer player = ctx.getSource().getPlayerOrException();
-		player.getInventory().placeItemBackInInventory(GuideBook.create(player), Prediction.SERVER_ONLY);
+		player.getInventory().placeItemBackInInventory(GuideBook.create(player));
 		player.sendSystemMessage(Component.literal("You got the MineField Guide. Open it any time for the rules and the latest best times.")
 				.withStyle(ChatFormatting.GREEN));
 		return 1;

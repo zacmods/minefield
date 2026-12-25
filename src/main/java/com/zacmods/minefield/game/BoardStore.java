@@ -51,7 +51,7 @@ final class BoardStore {
 		for (ActiveGame g : games) {
 			try {
 				SavedGame s = new SavedGame();
-				s.dimension = g.level.dimension().identifier().toString();
+				s.dimension = g.level.dimension().location().toString();
 				s.minX = g.minX;
 				s.y = g.y;
 				s.minZ = g.minZ;
@@ -106,7 +106,7 @@ final class BoardStore {
 		}
 		if (in == null) return games;
 		Map<String, ServerLevel> levels = new HashMap<>();
-		for (ServerLevel level : server.getAllLevels()) levels.put(level.dimension().identifier().toString(), level);
+		for (ServerLevel level : server.getAllLevels()) levels.put(level.dimension().location().toString(), level);
 
 		for (SavedGame s : in) {
 			try {
